@@ -69,7 +69,7 @@ async function prepareOfflineNotation(registration: ServiceWorkerRegistration) {
 
 function scheduleIdle(task: () => void) {
   if (typeof window.requestIdleCallback === "function") {
-    window.requestIdleCallback(() => task(), { timeout: 2500 });
+    window.requestIdleCallback(() => task(), { timeout: 1500 });
   } else {
     setTimeout(task, 800);
   }

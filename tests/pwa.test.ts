@@ -111,6 +111,7 @@ describe("service worker", () => {
     expect(sw).toContain("function handleNavigation");
     expect(sw).toContain('request.mode === "navigate"');
     expect(sw).toContain("CACHE_URLS");
+    expect(sw).toContain("if (existing) return");
     expect(sw).toContain("self.skipWaiting()");
   });
 });

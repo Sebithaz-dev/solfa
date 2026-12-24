@@ -116,13 +116,16 @@ async function cacheAdditionalUrls(urls) {
       try {
         const url = new URL(rawUrl, self.location.origin);
         if (!isCacheableStaticUrl(url)) return;
+        const cacheKey = `${url.origin}${url.pathname}`;
+        const existing = await cache.match(cacheKey, { ignoreSearch: true });
+        if (existing) return;
         const response = await fetch(
           new Request(url.href, {
             credentials: "same-origin",
             cache: "reload",
           }),
         );
-        if (response.ok) await cache.put(url.pathname, response);
+        if (response.ok) await cache.put(cacheKey, response);
       } catch {
         // Sin red no se pueden añadir recursos nuevos; se reintentará después.
       }
