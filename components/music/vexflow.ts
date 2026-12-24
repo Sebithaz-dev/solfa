@@ -6,12 +6,13 @@ type VexFlowModule = typeof import("vexflow/core");
 
 /**
  * Geometría compartida con el pentagrama histórico (440 × 204): líneas de
- * 14 px, de y = 88 a y = 144. La fuente musical de VexFlow se escala en la
- * misma proporción para conservar el tamaño de notas y claves.
+ * 14 px centradas verticalmente (de y = 74 a y = 130). La fuente musical de
+ * VexFlow se escala en la misma proporción para conservar el tamaño de notas
+ * y claves.
  */
 const LINE_SPACING = 14;
 const MUSIC_FONT_SIZE = 42;
-const STAVE_TOP_Y = 88;
+const STAVE_TOP_Y = 74;
 const STAVE_X = 24;
 const STAVE_WIDTH = 392;
 
@@ -81,6 +82,20 @@ function prepareSvg(vexflow: VexFlowModule, target: HTMLDivElement) {
     vexflow.Renderer.Backends.SVG,
   );
   renderer.resize(SCORE_WIDTH, SCORE_HEIGHT);
+
+  // VexFlow fija en línea un ancho de 440 px para el contenedor y el SVG.
+  // Lo liberamos y dejamos que el viewBox escale con la tarjeta.
+  target.style.removeProperty("width");
+  target.style.removeProperty("height");
+  const svg = target.querySelector("svg");
+  if (svg) {
+    svg.setAttribute("width", "100%");
+    svg.setAttribute("height", "100%");
+    svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+    svg.style.width = "100%";
+    svg.style.height = "100%";
+  }
+
   const context = renderer.getContext();
   context.setFillStyle("currentColor");
   context.setStrokeStyle("currentColor");
