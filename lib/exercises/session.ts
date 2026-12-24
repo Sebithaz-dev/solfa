@@ -1,5 +1,5 @@
 import type { ClefId } from "../music/types";
-import { createBalancedPicker, type BalancedPicker } from "./balancedPicker";
+import { createBalancedPicker } from "./balancedPicker";
 import { buildCandidates } from "./candidates";
 import { createExercise } from "./generator";
 import type { Rng } from "./rng";
@@ -9,6 +9,17 @@ import type {
   ExerciseRule,
   SessionStats,
 } from "./types";
+import { createWeightedPicker } from "./weightedPicker";
+
+export interface WeightedCandidate {
+  readonly candidate: ExerciseCandidate;
+  readonly weight: number;
+}
+
+export interface ExercisePicker<T> {
+  readonly size: number;
+  next(): T;
+}
 
 export interface SessionConfig {
   readonly clef: ClefId;
@@ -17,6 +28,11 @@ export interface SessionConfig {
   readonly totalQuestions: number | null;
   /** Aciertos mínimos para aprobar; null = sin condición de aprobación. */
   readonly passThreshold: number | null;
+  /**
+   * Candidatos concretos con pesos para el repaso adaptativo. Si se omite,
+   * la sesión usa la bolsa equilibrada normal sobre toda la regla.
+   */
+  readonly weightedCandidates?: readonly WeightedCandidate[];
 }
 
 export interface SessionState {
@@ -28,7 +44,7 @@ export interface SessionState {
   readonly questionNumber: number;
   readonly finished: boolean;
   readonly passed: boolean | null;
-  readonly picker: BalancedPicker<ExerciseCandidate>;
+  readonly picker: ExercisePicker<ExerciseCandidate>;
   readonly rng: Rng;
   readonly counter: number;
 }
@@ -76,8 +92,24 @@ export function createSession(config: SessionConfig, rng: Rng): SessionState {
     throw new Error("Umbral de aprobación inválido");
   }
 
-  const candidates = buildCandidates(config.clef, config.rule);
-  const picker = createBalancedPicker(candidates, rng, (item) => item.key);
+  let picker: ExercisePicker<ExerciseCandidate>;
+  if (config.weightedCandidates !== undefined) {
+    if (config.weightedCandidates.length === 0) {
+      throw new Error("No hay candidatos pendientes para el repaso");
+    }
+    const weightedPicker = createWeightedPicker(
+      config.weightedCandidates.map((entry) => ({
+        item: entry.candidate,
+        weight: entry.weight,
+      })),
+      rng,
+      (candidate) => candidate.key,
+    );
+    picker = weightedPicker;
+  } else {
+    const candidates = buildCandidates(config.clef, config.rule);
+    picker = createBalancedPicker(candidates, rng, (item) => item.key);
+  }
   const base = { config, picker, rng, counter: 0 };
   const first = nextExercise(base);
 

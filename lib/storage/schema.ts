@@ -6,6 +6,11 @@ import {
   normalizeFreeSettings,
   type FreePracticeSettings,
 } from "../practice/settings";
+import {
+  createEmptyReviewState,
+  sanitizeReviewState,
+  type ReviewState,
+} from "../review/review";
 
 export const STORAGE_KEY = "solfa:v1";
 export const SCHEMA_VERSION = 1 as const;
@@ -44,6 +49,8 @@ export interface PersistedState {
     readonly levels: LevelProgressMap;
   };
   readonly stats: StatsState;
+  /** Libro de fallos por clave para el repaso adaptativo. */
+  readonly review: ReviewState;
 }
 
 export function createEmptyLevelProgress(): LevelProgressMap {
@@ -72,6 +79,7 @@ export function createDefaultState(): PersistedState {
       totalIncorrect: 0,
       bestStreak: 0,
     },
+    review: createEmptyReviewState(),
   };
 }
 
@@ -196,6 +204,7 @@ export function parsePersistedState(raw: string | null): PersistedState {
       levels: sanitizeLevels(rawProgress.levels),
     },
     stats: sanitizeStats(rawStats),
+    review: sanitizeReviewState(parsed.review),
   };
 }
 

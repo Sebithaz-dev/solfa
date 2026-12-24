@@ -3,7 +3,9 @@ import { DM_Sans, Fraunces } from "next/font/google";
 import "./globals.css";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { PwaProvider } from "@/components/providers/PwaProvider";
 import { SolFaProvider } from "@/components/providers/SolFaProvider";
+import { PwaNotices } from "@/components/pwa/PwaNotices";
 
 const dmSans = DM_Sans({
   variable: "--font-dm-sans",
@@ -23,9 +25,28 @@ export const metadata: Metadata = {
     template: "%s · SolFa",
   },
   description:
-    "Practica lectura musical a tu ritmo con claves de Sol, Do y Fa. Práctica libre, ocho niveles progresivos y progreso local, gratis y de código abierto.",
+    "Practica lectura musical a tu ritmo con claves de Sol, Do y Fa. Práctica libre, ocho niveles progresivos, repaso adaptativo de fallos y progreso local, gratis y de código abierto.",
   applicationName: "SolFa",
   authors: [{ name: "Comunidad SolFa" }],
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [
+      {
+        url: "/apple-touch-icon.png",
+        sizes: "180x180",
+        type: "image/png",
+      },
+    ],
+  },
+  appleWebApp: {
+    capable: true,
+    title: "SolFa",
+    statusBarStyle: "default",
+  },
   keywords: [
     "lectura musical",
     "pentagrama",
@@ -71,17 +92,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="flex min-h-dvh flex-col overflow-x-hidden">
         <SolFaProvider>
-          <a
-            href="#contenido"
-            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-accent-solid focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-on-accent"
-          >
-            Saltar al contenido
-          </a>
-          <SiteHeader />
-          <main id="contenido" className="flex-1">
-            {children}
-          </main>
-          <SiteFooter />
+          <PwaProvider>
+            <a
+              href="#contenido"
+              className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-accent-solid focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-on-accent"
+            >
+              Saltar al contenido
+            </a>
+            <SiteHeader />
+            <main id="contenido" className="flex-1">
+              {children}
+            </main>
+            <SiteFooter />
+            <PwaNotices />
+          </PwaProvider>
         </SolFaProvider>
       </body>
     </html>

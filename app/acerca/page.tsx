@@ -1,7 +1,11 @@
 import Link from "next/link";
 import { StaffNote } from "@/components/music/StaffNote";
 import { buttonClassName } from "@/components/ui/Button";
-import { ArrowRightIcon, CheckIcon } from "@/components/ui/Icons";
+import {
+  ArrowRightIcon,
+  CheckIcon,
+  DownloadIcon,
+} from "@/components/ui/Icons";
 
 export const metadata = {
   title: "Acerca de SolFa",
@@ -116,6 +120,60 @@ export default function AboutPage() {
             ocasionales respetan el uso habitual: sostenidos y bemoles que
             aparecen de verdad en la música.
           </Principle>
+          <Principle title="Funciona sin conexión">
+            SolFa es una aplicación web instalable. Tras la primera visita,
+            puedes abrirla desde tu pantalla de inicio y practicar sin conexión:
+            las rutas, la notación musical y tus datos siguen disponibles en el
+            dispositivo.
+          </Principle>
+        </div>
+      </section>
+
+      <section
+        id="instalar"
+        className="card mt-10 scroll-mt-24 p-6 sm:p-8"
+        aria-labelledby="instalar-heading"
+      >
+        <p className="eyebrow">Instalación</p>
+        <h2
+          id="instalar-heading"
+          className="mt-2 font-display text-2xl font-semibold tracking-[-0.015em] text-ink sm:text-3xl"
+        >
+          Instala SolFa en tu dispositivo
+        </h2>
+        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted sm:text-base">
+          Instalarla es opcional: la web funciona igual en el navegador. Si la
+          instalas, tendrás un acceso directo propio y podrás practicar sin
+          conexión después de la primera carga.
+        </p>
+        <div className="mt-6 grid gap-4 md:grid-cols-2">
+          <div className="rounded-2xl border border-line bg-bg/40 p-5">
+            <h3 className="flex items-center gap-2 font-display text-xl font-semibold tracking-[-0.01em] text-ink">
+              <DownloadIcon className="h-4 w-4 shrink-0 text-accent-strong" />
+              Android, Chrome y Edge
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted">
+              Cuando el navegador lo permite, aparece el botón «Instalar SolFa»
+              en la cabecera. También puedes abrir el menú del navegador y
+              elegir «Instalar aplicación» o «Añadir a la pantalla de inicio».
+            </p>
+          </div>
+          <div className="rounded-2xl border border-line bg-bg/40 p-5">
+            <h3 className="flex items-center gap-2 font-display text-xl font-semibold tracking-[-0.01em] text-ink">
+              <DownloadIcon className="h-4 w-4 shrink-0 text-accent-strong" />
+              iPhone y iPad (Safari)
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted">
+              En iOS la instalación se hace desde Safari: toca el botón{" "}
+              <strong className="font-semibold text-ink">Compartir</strong> y
+              elige{" "}
+              <strong className="font-semibold text-ink">
+                Añadir a pantalla de inicio
+              </strong>
+              . Después, abre SolFa desde el icono nuevo para usarla a pantalla
+              completa y sin conexión.
+            </p>
+          </div>
         </div>
       </section>
 
@@ -127,10 +185,12 @@ export default function AboutPage() {
           </h2>
           <ul className="mt-4 space-y-2.5 text-sm leading-relaxed text-muted">
             {[
-              "Notación SVG nativa y accesible para el pentagrama.",
+              "Notación musical con VexFlow y fuentes autohospedadas.",
               "Práctica libre configurable con selección equilibrada de notas.",
               "Ocho niveles de diez preguntas con aprobación en ocho aciertos.",
+              "Repaso adaptativo que prioriza las notas y posiciones falladas.",
               "Corrección inmediata con explicación de cada posición.",
+              "Aplicación instalable y utilizable sin conexión tras la primera carga.",
               "Tema claro, oscuro o según el sistema, y diseño adaptable a móvil.",
               "Datos guardados solo en el navegador y opción de reiniciar progreso.",
             ].map((item) => (
@@ -179,14 +239,15 @@ export default function AboutPage() {
           <div className="space-y-3">
             <p>
               SolFa está hecho con Next.js, React, TypeScript y Tailwind CSS.
-              Toda la notación musical —pentagrama, claves, notas, plicas y
-              alteraciones— se dibuja con SVG nativo, sin fuentes musicales
-              externas ni librerías de notación.
+              La notación musical se dibuja en el navegador con VexFlow y las
+              fuentes musicales libres Bravura y Academico, autohospedadas en el
+              propio sitio.
             </p>
             <p>
-              El código del proyecto se publica bajo licencia MIT. Las rutas de
-              los glifos de las claves de Sol, Do y Fa proceden de Material
-              Design Icons (@mdi/svg), distribuido bajo licencia Apache 2.0.
+              El código del proyecto se publica bajo licencia MIT. VexFlow usa
+              licencia MIT; Bravura y Academico se distribuyen bajo SIL Open
+              Font License 1.1. Puedes consultar los detalles en
+              THIRD_PARTY_NOTICES.md dentro del repositorio.
             </p>
           </div>
           <dl className="space-y-3 rounded-2xl border border-line bg-bg/40 p-4">
@@ -196,7 +257,8 @@ export default function AboutPage() {
               </dt>
               <dd className="mt-0.5">
                 Funciona en navegadores modernos con JavaScript y
-                almacenamiento local activados.
+                almacenamiento local activados. Se puede instalar y usar sin
+                conexión tras la primera carga.
               </dd>
             </div>
             <div>

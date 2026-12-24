@@ -101,7 +101,14 @@ export function FreePracticeExperience() {
           current ? { ...current, id: current.id + 1 } : current,
         )
       }
-      onAnswer={(correct, stats) => recordAnswer(correct, stats.streak)}
+      onAnswer={(correct, stats, exercise) =>
+        recordAnswer(
+          correct,
+          stats.streak,
+          exercise.clef,
+          exercise.candidateKey,
+        )
+      }
     />
   );
 }

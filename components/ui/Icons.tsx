@@ -199,3 +199,27 @@ export function TargetIcon(props: IconProps) {
     </IconBase>
   );
 }
+
+export function DownloadIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="M12 3v12" />
+      <path d="m7.5 10.5 4.5 4.5 4.5-4.5" />
+      <path d="M4 20h16" />
+    </IconBase>
+  );
+}
+
+export function WifiOffIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="m3 3 18 18" />
+      <path d="M8.5 16.5a5 5 0 0 1 5.9-1.5" />
+      <path d="M5.2 12.6a10 10 0 0 1 2.7-1.8" />
+      <path d="M2 9a15 15 0 0 1 4.3-2.7" />
+      <path d="M10.6 5.1A15 15 0 0 1 22 9" />
+      <path d="M14.5 8.4a10 10 0 0 1 4.5 4.2" />
+      <circle cx="12" cy="20" r="0.8" fill="currentColor" stroke="none" />
+    </IconBase>
+  );
+}

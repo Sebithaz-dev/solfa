@@ -37,6 +37,8 @@ export type ExerciseCandidate = NoteNameCandidate | StaffLocationCandidate;
 interface ExerciseBase {
   readonly id: string;
   readonly clef: ClefId;
+  /** Clave estable del candidato (nota o posición) para el libro de fallos. */
+  readonly candidateKey: string;
   readonly position: number;
   readonly prompt: string;
   readonly options: readonly AnswerOption[];

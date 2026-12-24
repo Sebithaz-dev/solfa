@@ -11,10 +11,14 @@ navegador de tu dispositivo.
 
 ## Características del MVP
 
-- **Tres familias de clave** con notación SVG nativa:
+- **Tres familias de clave** con notación musical en pentagrama:
   - Clave de Sol (2.ª línea).
   - Clave de Do en posición alto (3.ª línea) y tenor (4.ª línea).
   - Clave de Fa (4.ª línea).
+- **Notación musical con VexFlow**: pentagrama, claves, notas, plicas, líneas
+  adicionales y alteraciones se dibujan en el navegador con VexFlow y las
+  fuentes musicales libres Bravura y Academico, autohospedadas en el propio
+  sitio.
 - **Práctica libre configurable**: clave, rango de notas (de grave a agudo),
   líneas adicionales, sostenidos y bemoles ocasionales y dificultad (3, 4 o 6
   opciones). Las preguntas no tienen límite y la selección de notas evita
@@ -24,13 +28,24 @@ navegador de tu dispositivo.
   se aprueba con 8 aciertos. Todos los niveles están abiertos desde el
   principio: la app recomienda el siguiente paso, pero no bloquea a quien ya
   sabe leer.
+- **Repaso adaptativo de errores**: cada fallo en práctica libre o en los
+  niveles se guarda por clave, distinguiendo notas y posiciones del pentagrama.
+  El repaso propone sesiones de 10 preguntas ponderadas por número de fallos,
+  sin repetición inmediata. Una nota o posición sale del repaso tras dos
+  aciertos consecutivos; si se vuelve a fallar, su contador se reinicia.
 - **Corrección educativa inmediata**: tras cada respuesta se indica si es
   correcta, cuál era la nota y qué posición ocupa en el pentagrama.
 - **Estadísticas de sesión y globales**: ejercicios hechos, aciertos, errores,
   porcentaje de acierto, racha actual y mejor racha.
+- **Instalable y utilizable sin conexión**: incluye manifiesto web, iconos y un
+  service worker propio que precachea las rutas, los recursos estáticos, las
+  fuentes musicales y el bloque de VexFlow. Tras la primera carga se puede
+  abrir desde la pantalla de inicio y practicar sin red. Los avisos de «Sin
+  conexión» y de nueva versión aparecen sin recargar la página por sorpresa.
 - **Guardado local robusto**: estado versionado en `localStorage`
-  (`solfa:v1`) con saneado de datos corruptos. El progreso de niveles se guarda
-  por clave. Puedes reiniciar el progreso sin perder tus preferencias.
+  (`solfa:v1`) con saneado de datos corruptos. El progreso de niveles y el
+  libro de fallos se guardan por clave. Puedes reiniciar el progreso sin
+  perder tus preferencias.
 - **Tema claro, oscuro o del sistema** con detección previa al primer pintado
   para evitar parpadeos.
 - **Diseño adaptable** a móvil, tableta y escritorio, con foco visible,
@@ -53,10 +68,13 @@ Este MVP se centra en la lectura visual de alturas. Quedan fuera, por ahora:
 - [Next.js 16](https://nextjs.org) con App Router y Turbopack.
 - React 19 y TypeScript en modo estricto.
 - Tailwind CSS 4 con variables de diseño para los temas claro y oscuro.
-- Notación musical en SVG nativo, sin VexFlow ni fuentes musicales externas.
-  Las rutas de los glifos de las claves proceden de Material Design Icons
-  (consulta [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)).
-- Vitest para las pruebas unitarias de la lógica musical y de ejercicios.
+- [VexFlow 5](https://www.vexflow.com/) para la notación musical, cargado de
+  forma diferida y con las fuentes Bravura y Academico autohospedadas. Consulta
+  las licencias en [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
+- Service worker propio sin dependencias externas, manifiesto web generado con
+  la convención de metadatos de Next.js e iconos PNG locales.
+- Vitest para las pruebas unitarias de la lógica musical, de ejercicios, del
+  repaso y de los artefactos PWA.
 
 No hay servicios externos, base de datos ni variables de entorno.
 
@@ -80,7 +98,7 @@ Abre la dirección que muestre el servidor (por defecto
 | Comando             | Qué hace                                              |
 | ------------------- | ----------------------------------------------------- |
 | `npm run dev`       | Inicia el servidor de desarrollo.                     |
-| `npm run build`     | Genera la compilación de producción.                  |
+| `npm run build`     | Genera la compilación de producción y regenera `public/sw.js` con la lista de precache. |
 | `npm start`         | Sirve la compilación de producción.                   |
 | `npm run test`      | Ejecuta las pruebas unitarias con Vitest.             |
 | `npm run test:watch`| Ejecuta las pruebas en modo vigilancia.               |
@@ -108,32 +126,62 @@ Las alteraciones solo se generan cuando son idiomáticas: se excluyen Mi♯,
 Si♯, Do♭ y Fa♭. Una alteración no cambia la posición de la nota en el
 pentagrama.
 
+## PWA y uso sin conexión
+
+La aplicación se puede instalar como PWA desde navegadores compatibles. En
+Chromium, Edge y navegadores basados en Chromium aparece el botón «Instalar
+SolFa» en la cabecera cuando el navegador emite `beforeinstallprompt`; en iOS la
+instalación se hace desde Safari con «Compartir → Añadir a pantalla de inicio».
+Las instrucciones también están en `/acerca#instalar`.
+
+El service worker (`public/sw.js`) se registra solo en producción y precachea
+las rutas principales, los iconos, el manifiesto, las fuentes musicales y todos
+los chunks estáticos del build, incluido el bloque diferido de VexFlow. Las
+navegaciones usan red primero con respaldo en caché; los recursos estáticos usan
+caché primero. Al publicar una versión nueva, la app avisa con un botón
+«Actualizar» y no recarga hasta que la persona usuaria lo pulsa.
+
+El script `scripts/generate-sw.mjs` se ejecuta automáticamente en `postbuild`:
+inyecta el identificador de compilación y las listas de archivos en `public/sw.js`
+entre los marcadores `// <generated-precache>` y `// </generated-precache>`. El
+service worker necesita HTTPS (o `localhost`) para activarse.
+
 ## Estructura del proyecto
 
 ```text
-app/                      Páginas (App Router), estilos globales e icono
+app/                      Páginas (App Router), manifiesto PWA, estilos globales e icono
 components/
   layout/                 Cabecera, pie, marca y selector de tema
-  music/                  Pentagrama, claves, notas y alteraciones en SVG
-  practice/               Selectores, ejercicios, progreso y resúmenes
-  providers/              Proveedor de estado con persistencia local
+  music/                  Integración de VexFlow, pentagrama y componentes de nota
+  practice/               Selectores, ejercicios, repaso, progreso y resúmenes
+  providers/              Estado con persistencia local y contexto PWA
+  pwa/                    Botón de instalación y avisos de conexión/actualización
   ui/                     Botones, controles segmentados, interruptores e iconos
 lib/
-  exercises/              Reglas, candidatos, generador, sesión y corrección
+  exercises/              Reglas, candidatos, generador, bolsa ponderada y sesión
   levels/                 Definición de los ocho niveles
   music/                  Alturas, claves y posiciones del pentagrama
   practice/               Preferencias y reglas de la práctica libre
+  review/                 Libro de fallos, pesos, sesiones y textos del repaso
   stats/                  Formato de estadísticas
   storage/                Esquema versionado y adaptador de localStorage
+public/
+  fonts/                  Fuentes Bravura y Academico con sus licencias OFL
+  icons/                  Iconos PNG de la PWA y versión maskable
+  sw.js                   Service worker con precache generado en el build
+scripts/
+  generate-sw.mjs         Inyecta el precache del build en el service worker
 tests/                    Pruebas unitarias con Vitest
 ```
 
 ## Privacidad y almacenamiento
 
 SolFa guarda un único objeto JSON bajo la clave `solfa:v1` de
-`localStorage` con tres partes: preferencias (tema, última clave y
-configuración de práctica libre), progreso de niveles por clave y
-estadísticas acumuladas. No se usan cookies, analítica ni peticiones a
+`localStorage` con cuatro partes: preferencias (tema, última clave y
+configuración de práctica libre), progreso de niveles por clave, estadísticas
+acumuladas y el libro de fallos del repaso por clave y candidato. El service
+worker mantiene además una caché local de recursos estáticos y rutas para
+funcionar sin conexión. No se usan cookies, analítica ni peticiones a
 servidores propios.
 
 El estado guardado se sanea al cargar: si el JSON está corrupto, la versión no
@@ -153,8 +201,9 @@ npm run build
 Las pruebas cubren la conversión entre posiciones y alturas, las líneas
 adicionales, la orientación de plicas, las restricciones de alteraciones, el
 generador de ejercicios con opciones únicas, la bolsa aleatoria equilibrada, el
-motor de sesión, el umbral de aprobación, la normalización de preferencias y el
-saneado de la persistencia.
+motor de sesión, el umbral de aprobación, la normalización de preferencias, el
+saneado de la persistencia, el libro de fallos y las sesiones del repaso
+adaptativo, el manifiesto PWA, los iconos y la configuración del service worker.
 
 ## Despliegue en Vercel
 
@@ -164,10 +213,11 @@ variables de entorno ni servicios externos.
 1. Sube el proyecto a un repositorio de tu cuenta de GitHub (o GitLab/Bitbucket).
 2. En el panel de Vercel, elige **Add New → Project** e importa el repositorio.
 3. Vercel detecta Next.js automáticamente. Mantén los valores por defecto:
-   - Build Command: `npm run build`
+   - Build Command: `npm run build` (el `postbuild` regenera `public/sw.js`)
    - Output: gestionado por el adaptador de Next.js
    - Install Command: `npm install`
-4. Pulsa **Deploy**. Cuando termine, tendrás una URL pública con HTTPS.
+4. Pulsa **Deploy**. Cuando termine, tendrás una URL pública con HTTPS, requisito
+   para que el service worker y la instalación como PWA funcionen.
 
 También puedes desplegar desde la CLI de Vercel (`vercel`) si tienes la cuenta
 configurada en tu equipo. La persistencia es local al navegador de cada

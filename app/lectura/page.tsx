@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ProgressSummary } from "@/components/practice/ProgressSummary";
+import { ReviewSummaryCard } from "@/components/practice/ReviewSummaryCard";
 import { buttonClassName } from "@/components/ui/Button";
 import {
   ArrowRightIcon,
@@ -10,7 +11,7 @@ import {
 export const metadata = {
   title: "Lectura musical",
   description:
-    "Elige entre práctica libre y ocho niveles progresivos para entrenar tu lectura musical.",
+    "Elige entre práctica libre, ocho niveles progresivos y repaso adaptativo para entrenar tu lectura musical.",
 };
 
 export default function LecturaPage() {
@@ -22,9 +23,9 @@ export default function LecturaPage() {
           ¿Cómo quieres practicar hoy?
         </h1>
         <p className="mt-4 text-base leading-relaxed text-muted sm:text-lg">
-          Dos caminos con el mismo objetivo: reconocer notas con rapidez y
-          seguridad. Puedes alternarlos libremente; tu avance queda guardado en
-          este dispositivo.
+          Tres caminos con el mismo objetivo: reconocer notas con rapidez y
+          seguridad. Puedes alternarlos libremente; tu avance y tus fallos
+          quedan guardados en este dispositivo.
         </p>
       </header>
 
@@ -94,11 +95,16 @@ export default function LecturaPage() {
         </article>
       </div>
 
+      <div className="mt-5">
+        <ReviewSummaryCard />
+      </div>
+
       <aside className="mt-8 rounded-2xl border border-line bg-surface/50 px-5 py-4 text-sm leading-relaxed text-muted">
         <strong className="font-semibold text-ink">Cómo se guarda el avance:</strong>{" "}
-        los niveles aprobados y las estadísticas se almacenan por clave en el
-        navegador de este dispositivo. Puedes reiniciar el progreso cuando
-        quieras desde el panel superior sin perder tus preferencias.
+        los niveles aprobados, las estadísticas y los fallos pendientes de
+        repaso se almacenan por clave en el navegador de este dispositivo.
+        Puedes reiniciar el progreso cuando quieras desde el panel superior sin
+        perder tus preferencias.
       </aside>
     </div>
   );

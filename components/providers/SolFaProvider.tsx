@@ -26,6 +26,10 @@ import {
   type ThemePreference,
 } from "@/lib/storage/schema";
 import {
+  createEmptyReviewState,
+  recordReviewResult,
+} from "@/lib/review/review";
+import {
   loadPersistedState,
   savePersistedState,
 } from "@/lib/storage/localStorage";
@@ -39,7 +43,12 @@ interface SolFaContextValue {
   setTheme: (theme: ThemePreference) => void;
   setLastClef: (clef: ClefId) => void;
   setFreeSettings: (settings: FreePracticeSettings) => void;
-  recordAnswer: (correct: boolean, currentStreak: number) => void;
+  recordAnswer: (
+    correct: boolean,
+    currentStreak: number,
+    clef: ClefId,
+    candidateKey: string,
+  ) => void;
   recordLevelAttempt: (
     clef: ClefId,
     levelId: LevelId,
@@ -180,27 +189,36 @@ function HydratedSolFaProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
-  const recordAnswer = useCallback((correct: boolean, currentStreak: number) => {
-    const safeStreak =
-      Number.isFinite(currentStreak) && currentStreak > 0
-        ? Math.trunc(currentStreak)
-        : 0;
-    setState((previous) => {
-      const stats = previous.stats;
-      return {
-        ...previous,
-        stats: {
-          totalAnswered: stats.totalAnswered + 1,
-          totalCorrect: stats.totalCorrect + (correct ? 1 : 0),
-          totalIncorrect: stats.totalIncorrect + (correct ? 0 : 1),
-          bestStreak: Math.max(
-            stats.bestStreak,
-            correct ? safeStreak : 0,
+  const recordAnswer = useCallback(
+    (correct: boolean, currentStreak: number, clef: ClefId, candidateKey: string) => {
+      const safeStreak =
+        Number.isFinite(currentStreak) && currentStreak > 0
+          ? Math.trunc(currentStreak)
+          : 0;
+      setState((previous) => {
+        const stats = previous.stats;
+        return {
+          ...previous,
+          stats: {
+            totalAnswered: stats.totalAnswered + 1,
+            totalCorrect: stats.totalCorrect + (correct ? 1 : 0),
+            totalIncorrect: stats.totalIncorrect + (correct ? 0 : 1),
+            bestStreak: Math.max(
+              stats.bestStreak,
+              correct ? safeStreak : 0,
+            ),
+          },
+          review: recordReviewResult(
+            previous.review,
+            clef,
+            candidateKey,
+            correct,
           ),
-        },
-      };
-    });
-  }, []);
+        };
+      });
+    },
+    [],
+  );
 
   const recordLevelAttempt = useCallback(
     (clef: ClefId, levelId: LevelId, correct: number, passed: boolean) => {
@@ -247,6 +265,7 @@ function HydratedSolFaProvider({ children }: { children: ReactNode }) {
       ...previous,
       progress: { levels: createEmptyLevelProgress() },
       stats: { ...EMPTY_STATS },
+      review: createEmptyReviewState(),
     }));
   }, []);
 

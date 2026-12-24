@@ -160,9 +160,50 @@ describe("persistencia local versionada", () => {
         totalIncorrect: 1,
         bestStreak: 9,
       },
+      review: {
+        treble: {},
+        alto: {},
+        tenor: {},
+        bass: {
+          "pitch:G2": { failures: 2, consecutiveCorrect: 1 },
+        },
+      },
     };
 
     const roundTrip = parsePersistedState(serializePersistedState(state));
     expect(roundTrip).toEqual(state);
+  });
+
+  it("conserva el estado actual de solfa:v1 sin review y con datos antiguos", () => {
+    const legacy = {
+      version: 1,
+      preferences: {
+        theme: "light",
+        lastClef: "treble",
+        freePractice: {
+          instrument: "none",
+          difficulty: "normal",
+          includeLedgerLines: false,
+          includeAccidentals: false,
+          minPosition: 0,
+          maxPosition: 8,
+        },
+      },
+      progress: { levels: { treble: {}, alto: {}, tenor: {}, bass: {} } },
+      stats: {
+        totalAnswered: 4,
+        totalCorrect: 3,
+        totalIncorrect: 1,
+        bestStreak: 2,
+      },
+    };
+    const state = parsePersistedState(JSON.stringify(legacy));
+    expect(state.stats.totalAnswered).toBe(4);
+    expect(state.review).toEqual({
+      treble: {},
+      alto: {},
+      tenor: {},
+      bass: {},
+    });
   });
 });

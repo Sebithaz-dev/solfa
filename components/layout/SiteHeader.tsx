@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { InstallButton } from "@/components/pwa/InstallButton";
 import { LogoMark } from "./LogoMark";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -56,7 +57,8 @@ export function SiteHeader() {
           })}
         </nav>
 
-        <div className="ml-auto flex items-center md:ml-0">
+        <div className="ml-auto flex items-center gap-2 md:ml-0">
+          <InstallButton />
           <ThemeToggle />
         </div>
       </div>

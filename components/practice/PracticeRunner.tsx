@@ -20,7 +20,7 @@ import {
   type SessionConfig,
   type SessionState,
 } from "@/lib/exercises/session";
-import type { SessionStats } from "@/lib/exercises/types";
+import type { Exercise, SessionStats } from "@/lib/exercises/types";
 import { CLEFS } from "@/lib/music/clefs";
 import { StaffNote } from "@/components/music/StaffNote";
 import { AnswerOptions } from "./AnswerOptions";
@@ -33,10 +33,10 @@ export interface PracticeRunnerProps {
   title: string;
   description: string;
   exitLabel: string;
-  summaryMode: "free" | "level";
+  summaryMode: "free" | "level" | "review";
   onExit: () => void;
   onRepeat: () => void;
-  onAnswer: (correct: boolean, stats: SessionStats) => void;
+  onAnswer: (correct: boolean, stats: SessionStats, exercise: Exercise) => void;
   onComplete?: (finalState: SessionState) => void;
   nextHref?: string;
   nextLabel?: string;
@@ -48,8 +48,23 @@ interface SummaryContent {
   positive: boolean;
 }
 
-function getSummaryContent(session: SessionState, mode: "free" | "level"): SummaryContent {
+function getSummaryContent(
+  session: SessionState,
+  mode: "free" | "level" | "review",
+): SummaryContent {
   const { stats, config, passed } = session;
+
+  if (mode === "review") {
+    return {
+      title:
+        stats.answered > 0 ? "Repaso completado" : "Repaso sin respuestas",
+      description:
+        stats.answered > 0
+          ? `Has repasado ${stats.answered} ${stats.answered === 1 ? "ejercicio" : "ejercicios"} con ${stats.correct} ${stats.correct === 1 ? "acierto" : "aciertos"}. Las notas que aciertes dos veces seguidas saldrán del repaso; las que falles seguirán pendientes.`
+          : "No llegaste a responder ningún ejercicio. Puedes volver a la lista de fallos o repetir el repaso.",
+      positive: true,
+    };
+  }
 
   if (mode === "free") {
     return {
@@ -102,7 +117,7 @@ export function PracticeRunner({
     const next = submitAnswer(session, answerId);
     if (next === session || next.wasCorrect === null) return;
     setSession(next);
-    onAnswer(next.wasCorrect, next.stats);
+    onAnswer(next.wasCorrect, next.stats, next.exercise);
   };
 
   const handleAdvance = () => {
@@ -123,6 +138,18 @@ export function PracticeRunner({
     const summary = getSummaryContent(session, summaryMode);
     const canGoNext =
       summaryMode === "level" && session.passed === true && Boolean(nextHref);
+    const repeatLabel =
+      summaryMode === "free"
+        ? "Practicar otra vez"
+        : summaryMode === "review"
+          ? "Repetir repaso"
+          : "Repetir nivel";
+    const exitSummaryLabel =
+      summaryMode === "free"
+        ? "Cambiar ajustes"
+        : summaryMode === "review"
+          ? "Volver al repaso"
+          : "Volver a los niveles";
 
     return (
       <section className="card animate-fade-up overflow-hidden">
@@ -164,14 +191,14 @@ export function PracticeRunner({
           ) : (
             <Button size="lg" onClick={onRepeat}>
               <RotateIcon className="h-4 w-4" />
-              {summaryMode === "free" ? "Practicar otra vez" : "Repetir nivel"}
+              {repeatLabel}
             </Button>
           )}
 
           {canGoNext && (
             <Button variant="secondary" size="lg" onClick={onRepeat}>
               <RotateIcon className="h-4 w-4" />
-              Repetir nivel
+              {repeatLabel}
             </Button>
           )}
 
@@ -180,9 +207,7 @@ export function PracticeRunner({
             size="lg"
             onClick={onExit}
           >
-            {summaryMode === "free"
-              ? "Cambiar ajustes"
-              : "Volver a los niveles"}
+            {exitSummaryLabel}
           </Button>
         </div>
       </section>
@@ -243,7 +268,11 @@ export function PracticeRunner({
             <div
               className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-2"
               role="progressbar"
-              aria-label="Progreso del nivel"
+              aria-label={
+                summaryMode === "review"
+                  ? "Progreso del repaso"
+                  : "Progreso del nivel"
+              }
               aria-valuemin={0}
               aria-valuemax={totalQuestions}
               aria-valuenow={answeredCount}

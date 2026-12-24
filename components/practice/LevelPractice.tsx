@@ -72,7 +72,14 @@ export function LevelPractice({ levelId }: { levelId: LevelId }) {
       summaryMode="level"
       onExit={() => router.push("/lectura/niveles")}
       onRepeat={() => setAttempt((value) => value + 1)}
-      onAnswer={(correct, stats) => recordAnswer(correct, stats.streak)}
+      onAnswer={(correct, stats, exercise) =>
+        recordAnswer(
+          correct,
+          stats.streak,
+          exercise.clef,
+          exercise.candidateKey,
+        )
+      }
       onComplete={handleComplete}
       nextHref={
         nextLevel ? `/lectura/niveles/${nextLevel.id}` : undefined
