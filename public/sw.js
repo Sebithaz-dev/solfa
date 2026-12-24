@@ -1,43 +1,23 @@
-/* SolFa service worker: precache completo y navegación offline. */
+/*
+ * SolFa service worker.
+ *
+ * Estrategia:
+ * - Instalación: precachea las rutas principales y recursos base. Descubre los
+ *   chunks CSS/JS/fuentes reales de cada página a partir del HTML servido, sin
+ *   listas generadas en el build (Vercel puede reescribir las rutas estáticas
+ *   a /_next/static/immutable/...).
+ * - Navegación: red primero, con respaldo en la caché.
+ * - Recursos estáticos: caché primero.
+ * - La versión llega en la URL del script (?v=...) y separa las cachés entre
+ *   despliegues. El chunk diferido de VexFlow y sus fuentes se añaden a la
+ *   caché mediante el mensaje CACHE_URLS desde la app.
+ */
 
-// <generated-precache>
-const BUILD_ID = "WbW5IfqY_Fa5ea1lihEvN";
-const PRECACHE_VEXFLOW = [
-  "/_next/static/chunks/18p7584845f5u.js"
-];
-const PRECACHE_STATIC = [
-  "/_next/static/WbW5IfqY_Fa5ea1lihEvN/_buildManifest.js",
-  "/_next/static/WbW5IfqY_Fa5ea1lihEvN/_clientMiddlewareManifest.js",
-  "/_next/static/WbW5IfqY_Fa5ea1lihEvN/_ssgManifest.js",
-  "/_next/static/chunks/0cz1d0mv5g_q7.js",
-  "/_next/static/chunks/0d5m4m03i_1ub.js",
-  "/_next/static/chunks/0g0zj6ezjw7l5.js",
-  "/_next/static/chunks/0ov0d2m-1_c9w.js",
-  "/_next/static/chunks/0qv_oxi4ps1ql.js",
-  "/_next/static/chunks/0v1x9q0isugvs.js",
-  "/_next/static/chunks/13q07k1264dfp.js",
-  "/_next/static/chunks/18p7584845f5u.js",
-  "/_next/static/chunks/1g58ljk5wido3.css",
-  "/_next/static/chunks/1rr1uepekpcg0.js",
-  "/_next/static/chunks/2wo-pts_i-nzh.js",
-  "/_next/static/chunks/2zlsjnqijgy2r.js",
-  "/_next/static/chunks/3-tnfsmfboyis.js",
-  "/_next/static/chunks/3b2e2hlmp0878.js",
-  "/_next/static/chunks/3r70-368iukne.js",
-  "/_next/static/chunks/3thedanhuqjbt.js",
-  "/_next/static/chunks/3x-_0g4zqnc97.js",
-  "/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
-  "/_next/static/media/27446c6183f483f6-s.17cpaqf5jwrt7.woff2",
-  "/_next/static/media/47faf0e9117ce2e3-s.3z_x6eowsw16y.woff2",
-  "/_next/static/media/660acf689794c992-s.p.2_mbdogr7ni8i.woff2",
-  "/_next/static/media/77325a6a4c36b5c4-s.p.201ddt4no241u.woff2",
-  "/_next/static/media/a03793faf9ebb2f1-s.35y3qw_ed6cx3.woff2",
-  "/_next/static/media/icon.1n3s6mi80ftl3.svg"
-];
-// </generated-precache>
+const VERSION =
+  new URL(self.location.href).searchParams.get("v") || "v1";
 
 const CACHE_PREFIX = "solfa-";
-const STATIC_CACHE = `${CACHE_PREFIX}static-${BUILD_ID}`;
+const STATIC_CACHE = `${CACHE_PREFIX}static-${VERSION}`;
 
 const APP_ROUTES = [
   "/",
@@ -66,28 +46,86 @@ const BASE_ASSETS = [
   "/fonts/academico.woff2",
 ];
 
-function precacheUrls() {
-  return [
-    ...new Set([
-      ...APP_ROUTES,
-      ...BASE_ASSETS,
-      ...PRECACHE_STATIC,
-      ...PRECACHE_VEXFLOW,
-    ]),
-  ];
+const STATIC_ASSET_PATTERN =
+  /\/_next\/static\/[A-Za-z0-9._~\/-]+\.(?:js|css|woff2?|ttf|otf|svg|png|jpe?g|webp|ico|json)/g;
+
+function extractStaticAssets(text) {
+  return [...new Set(text.match(STATIC_ASSET_PATTERN) ?? [])];
+}
+
+function isCacheableStaticUrl(url) {
+  return (
+    url.origin === self.location.origin &&
+    (url.pathname.startsWith("/_next/static/") ||
+      url.pathname.startsWith("/fonts/"))
+  );
+}
+
+async function fetchAndCache(cache, url) {
+  const response = await fetch(
+    new Request(url, { credentials: "same-origin", cache: "reload" }),
+  );
+  if (!response.ok) {
+    throw new Error(`No se pudo precachear ${url}: ${response.status}`);
+  }
+  await cache.put(url, response.clone());
+  return response;
 }
 
 async function precache() {
   const cache = await caches.open(STATIC_CACHE);
+
+  await Promise.all(BASE_ASSETS.map((url) => fetchAndCache(cache, url)));
+
+  const assetUrls = new Set();
   await Promise.all(
-    precacheUrls().map(async (url) => {
-      const response = await fetch(
-        new Request(url, { credentials: "same-origin", cache: "reload" }),
-      );
-      if (!response.ok) {
-        throw new Error(`No se pudo precachear ${url}: ${response.status}`);
+    APP_ROUTES.map(async (route) => {
+      const response = await fetchAndCache(cache, route);
+      const html = await response.text();
+      for (const asset of extractStaticAssets(html)) assetUrls.add(asset);
+    }),
+  );
+
+  await Promise.all(
+    [...assetUrls].map(async (url) => {
+      try {
+        const response = await fetchAndCache(cache, url);
+        if (url.endsWith(".css")) {
+          const css = await response.text();
+          const nested = extractStaticAssets(css).filter(
+            (asset) => !assetUrls.has(asset),
+          );
+          await Promise.all(
+            nested.map((asset) =>
+              fetchAndCache(cache, asset).catch(() => undefined),
+            ),
+          );
+        }
+      } catch (error) {
+        // Un recurso secundario no debe impedir la instalación del SW.
+        console.warn("[sw] Recurso omitido en precache:", url, error);
       }
-      await cache.put(url, response);
+    }),
+  );
+}
+
+async function cacheAdditionalUrls(urls) {
+  const cache = await caches.open(STATIC_CACHE);
+  await Promise.all(
+    urls.map(async (rawUrl) => {
+      try {
+        const url = new URL(rawUrl, self.location.origin);
+        if (!isCacheableStaticUrl(url)) return;
+        const response = await fetch(
+          new Request(url.href, {
+            credentials: "same-origin",
+            cache: "reload",
+          }),
+        );
+        if (response.ok) await cache.put(url.pathname, response);
+      } catch {
+        // Sin red no se pueden añadir recursos nuevos; se reintentará después.
+      }
     }),
   );
 }
@@ -102,7 +140,9 @@ self.addEventListener("activate", (event) => {
       const keys = await caches.keys();
       await Promise.all(
         keys
-          .filter((key) => key.startsWith(CACHE_PREFIX) && key !== STATIC_CACHE)
+          .filter(
+            (key) => key.startsWith(CACHE_PREFIX) && key !== STATIC_CACHE,
+          )
           .map((key) => caches.delete(key)),
       );
       await self.clients.claim();
@@ -111,8 +151,16 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("message", (event) => {
-  if (event.data && event.data.type === "SKIP_WAITING") {
+  const data = event.data;
+  if (!data) return;
+
+  if (data.type === "SKIP_WAITING") {
     self.skipWaiting();
+    return;
+  }
+
+  if (data.type === "CACHE_URLS" && Array.isArray(data.urls)) {
+    event.waitUntil(cacheAdditionalUrls(data.urls));
   }
 });
 

@@ -5,6 +5,13 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   devIndicators: false,
+  env: {
+    // Identificador estable por despliegue para versionar el service worker.
+    NEXT_PUBLIC_SOLFA_VERSION:
+      process.env.VERCEL_GIT_COMMIT_SHA ??
+      process.env.VERCEL_DEPLOYMENT_ID ??
+      "dev",
+  },
   async headers() {
     return [
       {

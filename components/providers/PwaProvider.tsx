@@ -26,6 +26,55 @@ interface PwaContextValue {
 
 const PwaContext = createContext<PwaContextValue | null>(null);
 
+// La versión cambia en cada despliegue de Vercel (se inyecta en el build) y
+// se usa como query del SW para detectar actualizaciones aunque el código sea
+// idéntico.
+const APP_VERSION = (process.env.NEXT_PUBLIC_SOLFA_VERSION ?? "dev").trim() || "dev";
+
+const SW_URL = `/sw.js?v=${encodeURIComponent(APP_VERSION)}`;
+
+async function prepareOfflineNotation(registration: ServiceWorkerRegistration) {
+  if (!navigator.onLine) return;
+
+  try {
+    // Esperamos a que el SW esté activo para poder pedirle que guarde también
+    // los recursos que ya se hubieran cargado antes de ser controlados.
+    const readyRegistration = await navigator.serviceWorker.ready;
+    const { loadVexFlow } = await import("@/components/music/vexflow");
+    await loadVexFlow();
+
+    const urls = new Set(["/fonts/bravura.woff2", "/fonts/academico.woff2"]);
+    for (const entry of performance.getEntriesByType("resource")) {
+      if (!entry.name.startsWith(window.location.origin)) continue;
+      const url = new URL(entry.name);
+      if (
+        url.pathname.startsWith("/_next/static/") ||
+        url.pathname.startsWith("/fonts/")
+      ) {
+        urls.add(url.pathname);
+      }
+    }
+
+    const activeWorker = readyRegistration.active ?? registration.active;
+    if (activeWorker) {
+      activeWorker.postMessage({
+        type: "CACHE_URLS",
+        urls: [...urls],
+      });
+    }
+  } catch {
+    // Si falla la precarga, la notación se cargará y cacheará al usarla.
+  }
+}
+
+function scheduleIdle(task: () => void) {
+  if (typeof window.requestIdleCallback === "function") {
+    window.requestIdleCallback(() => task(), { timeout: 2500 });
+  } else {
+    setTimeout(task, 800);
+  }
+}
+
 const noop = () => {};
 
 const SERVER_VALUE: PwaContextValue = {
@@ -163,10 +212,15 @@ export function PwaProvider({ children }: { children: ReactNode }) {
     );
 
     navigator.serviceWorker
-      .register("/sw.js", { scope: "/", updateViaCache: "none" })
+      .register(SW_URL, { scope: "/", updateViaCache: "none" })
       .then((registration) => {
         if (cancelled) return;
         trackRegistration(registration);
+        // Precargamos VexFlow en segundo plano para poder dibujar notación
+        // sin conexión tras la primera visita, incluso en rutas sin pentagrama.
+        scheduleIdle(() => {
+          if (!cancelled) void prepareOfflineNotation(registration);
+        });
       })
       .catch(() => {
         // Sin service worker la app sigue funcionando con normalidad.

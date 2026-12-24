@@ -98,7 +98,7 @@ Abre la dirección que muestre el servidor (por defecto
 | Comando             | Qué hace                                              |
 | ------------------- | ----------------------------------------------------- |
 | `npm run dev`       | Inicia el servidor de desarrollo.                     |
-| `npm run build`     | Genera la compilación de producción y regenera `public/sw.js` con la lista de precache. |
+| `npm run build`     | Genera la compilación de producción.                  |
 | `npm start`         | Sirve la compilación de producción.                   |
 | `npm run test`      | Ejecuta las pruebas unitarias con Vitest.             |
 | `npm run test:watch`| Ejecuta las pruebas en modo vigilancia.               |
@@ -135,16 +135,18 @@ instalación se hace desde Safari con «Compartir → Añadir a pantalla de inic
 Las instrucciones también están en `/acerca#instalar`.
 
 El service worker (`public/sw.js`) se registra solo en producción y precachea
-las rutas principales, los iconos, el manifiesto, las fuentes musicales y todos
-los chunks estáticos del build, incluido el bloque diferido de VexFlow. Las
-navegaciones usan red primero con respaldo en caché; los recursos estáticos usan
-caché primero. Al publicar una versión nueva, la app avisa con un botón
-«Actualizar» y no recarga hasta que la persona usuaria lo pulsa.
+las rutas principales, los iconos, el manifiesto, las fuentes musicales y los
+recursos estáticos que cada página referencia en el HTML desplegado (también
+las rutas `/_next/static/immutable/...` de Vercel). El chunk diferido de VexFlow
+se añade a la caché en segundo plano tras la primera visita. Las navegaciones
+usan red primero con respaldo en caché; los recursos estáticos usan caché
+primero.
 
-El script `scripts/generate-sw.mjs` se ejecuta automáticamente en `postbuild`:
-inyecta el identificador de compilación y las listas de archivos en `public/sw.js`
-entre los marcadores `// <generated-precache>` y `// </generated-precache>`. El
-service worker necesita HTTPS (o `localhost`) para activarse.
+La URL de registro incluye una versión por despliegue (`sw.js?v=...`, tomada de
+`VERCEL_GIT_COMMIT_SHA` o `VERCEL_DEPLOYMENT_ID` en Vercel) que separa las
+cachés. Al publicar una versión nueva, la app avisa con un botón «Actualizar» y
+no recarga hasta que la persona usuaria lo pulsa. El service worker necesita
+HTTPS (o `localhost`) para activarse.
 
 ## Estructura del proyecto
 
@@ -168,9 +170,7 @@ lib/
 public/
   fonts/                  Fuentes Bravura y Academico con sus licencias OFL
   icons/                  Iconos PNG de la PWA y versión maskable
-  sw.js                   Service worker con precache generado en el build
-scripts/
-  generate-sw.mjs         Inyecta el precache del build en el service worker
+  sw.js                   Service worker con precache y respaldo sin conexión
 tests/                    Pruebas unitarias con Vitest
 ```
 
@@ -213,7 +213,7 @@ variables de entorno ni servicios externos.
 1. Sube el proyecto a un repositorio de tu cuenta de GitHub (o GitLab/Bitbucket).
 2. En el panel de Vercel, elige **Add New → Project** e importa el repositorio.
 3. Vercel detecta Next.js automáticamente. Mantén los valores por defecto:
-   - Build Command: `npm run build` (el `postbuild` regenera `public/sw.js`)
+   - Build Command: `npm run build`
    - Output: gestionado por el adaptador de Next.js
    - Install Command: `npm install`
 4. Pulsa **Deploy**. Cuando termine, tendrás una URL pública con HTTPS, requisito

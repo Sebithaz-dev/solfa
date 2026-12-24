@@ -80,9 +80,11 @@ describe("manifest de la PWA", () => {
 describe("service worker", () => {
   const sw = readFileSync(`${root}public/sw.js`, "utf8");
 
-  it("conserva los marcadores del precache generado en el build", () => {
-    expect(sw).toContain("// <generated-precache>");
-    expect(sw).toContain("// </generated-precache>");
+  it("descubre los recursos estáticos del despliegue actual desde el HTML", () => {
+    expect(sw).toContain("extractStaticAssets");
+    expect(sw).toContain("/_next/static/");
+    expect(sw).toContain("STATIC_CACHE");
+    expect(sw).toContain('searchParams.get("v")');
   });
 
   it("precachea todas las rutas de la aplicación y los recursos musicales", () => {
@@ -104,10 +106,11 @@ describe("service worker", () => {
     expect(sw).toContain('"/manifest.webmanifest"');
   });
 
-  it("sirve estáticos desde caché y navegación con red primero", () => {
+  it("sirve estáticos desde caché, navegación con red primero y admite recursos extra", () => {
     expect(sw).toContain("function cacheFirst");
     expect(sw).toContain("function handleNavigation");
     expect(sw).toContain('request.mode === "navigate"');
+    expect(sw).toContain("CACHE_URLS");
     expect(sw).toContain("self.skipWaiting()");
   });
 });
