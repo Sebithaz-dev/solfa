@@ -1,0 +1,200 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --bg: #f6f1e7;
+  --surface: #fffcf6;
+  --surface-2: #ece5d8;
+  --ink: #1c2620;
+  --muted: #5b6960;
+  --line: #ddd4c4;
+  --accent: #c25f36;
+  --accent-strong: #95401f;
+  --accent-solid: #a84925;
+  --accent-solid-hover: #8c391a;
+  --on-accent: #fffaf4;
+  --accent-soft: #f4dfd2;
+  --success: #2f7452;
+  --success-strong: #1d593a;
+  --success-soft: #e0efe5;
+  --danger: #a84536;
+  --danger-strong: #7c2e22;
+  --danger-soft: #f7e2dd;
+  --staff: #25312a;
+  --solfa-shadow:
+    0 1px 2px rgba(28, 38, 32, 0.04),
+    0 22px 48px -30px rgba(28, 38, 32, 0.28);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #101512;
+  --surface: #18201b;
+  --surface-2: #232e27;
+  --ink: #f2ecdf;
+  --muted: #a7b1a8;
+  --line: #2d3a32;
+  --accent: #ea9168;
+  --accent-strong: #f3af8c;
+  --accent-solid: #e0855a;
+  --accent-solid-hover: #eda07d;
+  --on-accent: #1d130d;
+  --accent-soft: #34241c;
+  --success: #7fc59b;
+  --success-strong: #a7dcba;
+  --success-soft: #1c3327;
+  --danger: #ee8f80;
+  --danger-strong: #f6b2a7;
+  --danger-soft: #3a211d;
+  --staff: #ede6d9;
+  --solfa-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.03),
+    0 28px 55px -32px rgba(0, 0, 0, 0.7);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-solid: var(--accent-solid);
+  --color-accent-solid-hover: var(--accent-solid-hover);
+  --color-on-accent: var(--on-accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-success: var(--success);
+  --color-success-strong: var(--success-strong);
+  --color-success-soft: var(--success-soft);
+  --color-danger: var(--danger);
+  --color-danger-strong: var(--danger-strong);
+  --color-danger-soft: var(--danger-soft);
+  --color-staff: var(--staff);
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --shadow-card: var(--solfa-shadow);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: var(--accent-soft);
+    color: var(--ink);
+  }
+
+  button,
+  a,
+  select {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  select option {
+    background-color: var(--surface);
+    color: var(--ink);
+  }
+}
+
+@layer components {
+  .hero-glow {
+    background-image:
+      radial-gradient(
+        ellipse 70% 80% at 88% 8%,
+        color-mix(in srgb, var(--accent) 16%, transparent),
+        transparent 68%
+      ),
+      radial-gradient(
+        ellipse 55% 60% at 4% 92%,
+        color-mix(in srgb, var(--success) 10%, transparent),
+        transparent 70%
+      );
+  }
+
+  .card {
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 1.5rem;
+    box-shadow: var(--solfa-shadow);
+  }
+
+  .eyebrow {
+    color: var(--accent-strong);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    line-height: 1.25;
+    text-transform: uppercase;
+  }
+}
+
+@keyframes question-in {
+  from {
+    opacity: 0;
+    transform: translateY(7px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes feedback-in {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-question {
+  animation: question-in 280ms cubic-bezier(0.22, 0.8, 0.32, 1) both;
+}
+
+.animate-feedback {
+  animation: feedback-in 220ms ease-out both;
+}
+
+.animate-fade-up {
+  animation: fade-up 380ms cubic-bezier(0.22, 0.8, 0.32, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
