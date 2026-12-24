@@ -5,7 +5,13 @@ import {
   ArrowRightIcon,
   CheckIcon,
   DownloadIcon,
+  GitHubIcon,
 } from "@/components/ui/Icons";
+import {
+  AUTHOR_HANDLE,
+  AUTHOR_NAME,
+  REPOSITORY_URL,
+} from "@/lib/site";
 
 export const metadata = {
   title: "Acerca de SolFa",
@@ -67,6 +73,10 @@ export default function AboutPage() {
             <p>
               El proyecto parte de una idea sencilla: el acceso a una práctica
               musical de calidad no debería depender de una suscripción.
+            </p>
+            <p>
+              SolFa es un proyecto personal que {AUTHOR_NAME} ({AUTHOR_HANDLE})
+              hace con cariño para acercar la lectura musical a todo el mundo.
             </p>
           </div>
         </div>
@@ -283,7 +293,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <div className="mt-10 flex flex-col items-start gap-3 sm:flex-row">
+      <div className="mt-10 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap">
         <Link href="/lectura/libre" className={buttonClassName({ size: "lg" })}>
           Practicar ahora
           <ArrowRightIcon className="h-4 w-4" />
@@ -294,6 +304,15 @@ export default function AboutPage() {
         >
           Ver niveles
         </Link>
+        <a
+          href={REPOSITORY_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={buttonClassName({ variant: "secondary", size: "lg" })}
+        >
+          <GitHubIcon className="h-4 w-4" />
+          Ver repositorio en GitHub
+        </a>
       </div>
     </div>
   );

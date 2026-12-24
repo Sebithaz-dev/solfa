@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { GitHubIcon } from "@/components/ui/Icons";
+import { AUTHOR_HANDLE, AUTHOR_NAME, REPOSITORY_URL } from "@/lib/site";
 import { LogoMark } from "./LogoMark";
 
 export function SiteFooter() {
@@ -34,9 +36,21 @@ export function SiteFooter() {
             <Link href="/acerca" className="transition-colors hover:text-ink">
               Acerca de SolFa
             </Link>
+            <a
+              href={REPOSITORY_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 transition-colors hover:text-ink"
+            >
+              <GitHubIcon className="h-4 w-4" />
+              Código en GitHub
+            </a>
           </nav>
           <p className="text-xs text-muted">
             Proyecto gratuito y de código abierto · Licencia MIT
+          </p>
+          <p className="text-xs text-muted">
+            Hecho con cariño por {AUTHOR_NAME} ({AUTHOR_HANDLE}).
           </p>
         </div>
       </div>
