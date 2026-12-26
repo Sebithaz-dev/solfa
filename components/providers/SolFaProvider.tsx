@@ -19,6 +19,10 @@ import {
   type FreePracticeSettings,
 } from "@/lib/practice/settings";
 import {
+  normalizeEarSettings,
+  type EarTrainingSettings,
+} from "@/lib/ear/settings";
+import {
   createDefaultState,
   createEmptyLevelProgress,
   isThemePreference,
@@ -43,12 +47,14 @@ interface SolFaContextValue {
   setTheme: (theme: ThemePreference) => void;
   setLastClef: (clef: ClefId) => void;
   setFreeSettings: (settings: FreePracticeSettings) => void;
+  setEarSettings: (settings: EarTrainingSettings) => void;
   recordAnswer: (
     correct: boolean,
     currentStreak: number,
     clef: ClefId,
     candidateKey: string,
   ) => void;
+  recordEarAnswer: (correct: boolean, currentStreak: number) => void;
   recordLevelAttempt: (
     clef: ClefId,
     levelId: LevelId,
@@ -107,7 +113,9 @@ const SERVER_VALUE: SolFaContextValue = {
   setTheme: noop,
   setLastClef: noop,
   setFreeSettings: noop,
+  setEarSettings: noop,
   recordAnswer: noop,
+  recordEarAnswer: noop,
   recordLevelAttempt: noop,
   resetProgress: noop,
 };
@@ -189,6 +197,17 @@ function HydratedSolFaProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
+  const setEarSettings = useCallback((settings: EarTrainingSettings) => {
+    const normalized = normalizeEarSettings(settings);
+    setState((previous) => ({
+      ...previous,
+      preferences: {
+        ...previous.preferences,
+        earTraining: normalized,
+      },
+    }));
+  }, []);
+
   const recordAnswer = useCallback(
     (correct: boolean, currentStreak: number, clef: ClefId, candidateKey: string) => {
       const safeStreak =
@@ -214,6 +233,31 @@ function HydratedSolFaProvider({ children }: { children: ReactNode }) {
             candidateKey,
             correct,
           ),
+        };
+      });
+    },
+    [],
+  );
+
+  const recordEarAnswer = useCallback(
+    (correct: boolean, currentStreak: number) => {
+      const safeStreak =
+        Number.isFinite(currentStreak) && currentStreak > 0
+          ? Math.trunc(currentStreak)
+          : 0;
+      setState((previous) => {
+        const stats = previous.earStats;
+        return {
+          ...previous,
+          earStats: {
+            totalAnswered: stats.totalAnswered + 1,
+            totalCorrect: stats.totalCorrect + (correct ? 1 : 0),
+            totalIncorrect: stats.totalIncorrect + (correct ? 0 : 1),
+            bestStreak: Math.max(
+              stats.bestStreak,
+              correct ? safeStreak : 0,
+            ),
+          },
         };
       });
     },
@@ -265,6 +309,7 @@ function HydratedSolFaProvider({ children }: { children: ReactNode }) {
       ...previous,
       progress: { levels: createEmptyLevelProgress() },
       stats: { ...EMPTY_STATS },
+      earStats: { ...EMPTY_STATS },
       review: createEmptyReviewState(),
     }));
   }, []);
@@ -277,7 +322,9 @@ function HydratedSolFaProvider({ children }: { children: ReactNode }) {
       setTheme,
       setLastClef,
       setFreeSettings,
+      setEarSettings,
       recordAnswer,
+      recordEarAnswer,
       recordLevelAttempt,
       resetProgress,
     }),
@@ -287,7 +334,9 @@ function HydratedSolFaProvider({ children }: { children: ReactNode }) {
       setTheme,
       setLastClef,
       setFreeSettings,
+      setEarSettings,
       recordAnswer,
+      recordEarAnswer,
       recordLevelAttempt,
       resetProgress,
     ],

@@ -1,13 +1,14 @@
-# SolFa · Lectura musical libre
+# SolFa · Lectura y oído musical
 
-SolFa es una aplicación web gratuita y de código abierto para practicar la
-lectura musical en el pentagrama. Está pensada para quienes empiezan desde cero
-y también para quienes ya leen música y quieren mantener el oído visual
-entrenado.
+SolFa es una aplicación web gratuita y de código abierto para practicar lectura
+musical en el pentagrama y entrenamiento auditivo. Está pensada para quienes
+empiezan desde cero y también para quienes ya leen música y quieren mantener el
+oído entrenado.
 
 No requiere registro, no tiene anuncios y no envía datos a ningún servidor:
 tus preferencias, tu progreso y tus estadísticas se guardan únicamente en el
-navegador de tu dispositivo.
+navegador de tu dispositivo. El audio del entrenamiento auditivo se sintetiza
+en el propio navegador, sin descargar archivos externos.
 
 ## Características del MVP
 
@@ -40,8 +41,18 @@ navegador de tu dispositivo.
   El repaso propone sesiones de 10 preguntas ponderadas por número de fallos,
   sin repetición inmediata. Una nota o posición sale del repaso tras dos
   aciertos consecutivos; si se vuelve a fallar, su contador se reinicia.
+- **Entrenamiento auditivo con audio local**: un apartado propio en `/oido`
+  para entrenar el oído con la misma experiencia paso a paso. Permite
+  reconocer notas (una nota y su nombre) o intervalos (dos notas seguidas y su
+  distancia). Incluye notas naturales o con sostenidos (12 clases de altura sin
+  enarmónicos duplicados), intervalos según dificultad, 3/4/6 opciones,
+  repetición ilimitada, botón grande de escucha, Do de referencia en el modo de
+  notas, corrección con explicación breve y estadísticas propias separadas de
+  las de lectura. El sonido se genera con Web Audio API en el navegador, por lo
+  que funciona sin conexión y sin archivos de audio externos.
 - **Corrección educativa inmediata**: tras cada respuesta se indica si es
-  correcta, cuál era la nota y qué posición ocupa en el pentagrama.
+  correcta, cuál era la nota y qué posición ocupa en el pentagrama o qué
+  intervalo sonaba.
 - **Estadísticas de sesión y globales**: ejercicios hechos, aciertos, errores,
   porcentaje de acierto, racha actual y mejor racha.
 - **Instalable y utilizable sin conexión**: incluye manifiesto web, iconos y un
@@ -64,10 +75,10 @@ navegador de tu dispositivo.
 
 ### Lo que aún no incluye
 
-Este MVP se centra en la lectura visual de alturas. Quedan fuera, por ahora:
+Quedan fuera, por ahora:
 
-- Entrenamiento auditivo con audio (aparece como «Próximamente» en la interfaz).
-- Armaduras, tonalidades, intervalos, acordes y ritmo.
+- Armaduras, tonalidades, acordes y armonía.
+- Ritmo y figuras musicales.
 - Cuentas, sincronización en la nube o backend de cualquier tipo.
 
 ## Tecnología
@@ -133,6 +144,31 @@ Las alteraciones solo se generan cuando son idiomáticas: se excluyen Mi♯,
 Si♯, Do♭ y Fa♭. Una alteración no cambia la posición de la nota en el
 pentagrama.
 
+## Cómo funciona el entrenamiento auditivo
+
+El apartado `/oido` comparte el enfoque de asistente paso a paso de la práctica
+libre: un ajuste por pantalla, barra de progreso, navegación Atrás/Siguiente,
+resumen editable antes de empezar y sesión con corrección inmediata.
+
+- **Modos**: reconocer notas (suena una nota y eliges su nombre) o reconocer
+  intervalos (suenan dos notas ascendentes, primero la grave y después la
+  aguda, y eliges la distancia).
+- **Alteraciones**: en el modo de notas puedes limitarte a las siete notas
+  naturales o incluir las cinco alteradas. Se usan nombres canónicos con
+  sostenidos para evitar opciones enarmónicas que suenan igual.
+- **Dificultad**: fácil, normal o experto, con 3, 4 o 6 opciones. En
+  intervalos también determina el conjunto disponible: intervalos frecuentes
+  en fácil, habituales en normal y los doce intervalos (incluido el tritono)
+  en experto.
+- **Audio local**: cada nota se sintetiza con osciladores y una envolvente
+  suave mediante Web Audio API. No hay MP3 ni peticiones de red; el contexto
+  de audio se desbloquea al pulsar «Empezar a entrenar» y la pregunta se
+  reproduce al aparecer, con un botón grande para repetirla. Si el navegador no
+  ofrece audio, se muestra un aviso sin interrumpir la sesión.
+- **Persistencia separada**: los ajustes de oído se guardan en
+  `preferences.earTraining` y sus estadísticas en `earStats`, sin mezclarlas
+  con las de lectura ni con el libro de fallos del repaso adaptativo.
+
 ## PWA y uso sin conexión
 
 La aplicación se puede instalar como PWA desde navegadores compatibles. En
@@ -142,9 +178,11 @@ instalación se hace desde Safari con «Compartir → Añadir a pantalla de inic
 Las instrucciones también están en `/acerca#instalar`.
 
 El service worker (`public/sw.js`) se registra solo en producción y precachea
-las rutas principales, los iconos, el manifiesto, las fuentes musicales y los
-recursos estáticos que cada página referencia en el HTML desplegado (también
-las rutas `/_next/static/immutable/...` de Vercel). El chunk diferido de VexFlow
+las rutas principales (incluida `/oido`), los iconos, el manifiesto, las fuentes
+musicales y los recursos estáticos que cada página referencia en el HTML
+desplegado (también las rutas `/_next/static/immutable/...` de Vercel). El
+manifiesto incluye accesos directos a práctica libre, niveles, repaso y
+entrenamiento auditivo. El chunk diferido de VexFlow
 se añade a la caché en segundo plano tras la primera visita. Las navegaciones
 usan red primero con respaldo en caché; los recursos estáticos usan caché
 primero.
@@ -160,6 +198,7 @@ HTTPS (o `localhost`) para activarse.
 ```text
 app/                      Páginas (App Router), manifiesto PWA, estilos globales e icono
 components/
+  ear/                    Asistente, ilustraciones y sesión de entrenamiento auditivo
   layout/                 Cabecera, pie, marca y selector de tema
   music/                  Integración de VexFlow, pentagrama y componentes de nota
   practice/               Selectores, ejercicios, repaso, progreso y resúmenes
@@ -167,6 +206,8 @@ components/
   pwa/                    Botón de instalación y avisos de conexión/actualización
   ui/                     Botones, controles segmentados, interruptores e iconos
 lib/
+  audio/                  Sintetizador local con Web Audio API y secuencias de tonos
+  ear/                    Ajustes, catálogo, preguntas, feedback, audio y sesión de oído
   exercises/              Reglas, candidatos, generador, bolsa ponderada y sesión
   levels/                 Definición de los ocho niveles
   music/                  Alturas, claves y posiciones del pentagrama
@@ -184,12 +225,12 @@ tests/                    Pruebas unitarias con Vitest
 ## Privacidad y almacenamiento
 
 SolFa guarda un único objeto JSON bajo la clave `solfa:v1` de
-`localStorage` con cuatro partes: preferencias (tema, última clave y
-configuración de práctica libre), progreso de niveles por clave, estadísticas
-acumuladas y el libro de fallos del repaso por clave y candidato. El service
-worker mantiene además una caché local de recursos estáticos y rutas para
-funcionar sin conexión. No se usan cookies, analítica ni peticiones a
-servidores propios.
+`localStorage` con preferencias (tema, última clave, práctica libre y
+entrenamiento auditivo), progreso de niveles por clave, estadísticas de
+lectura, estadísticas de oído y el libro de fallos del repaso por clave y
+candidato. El service worker mantiene además una caché local de recursos
+estáticos y rutas para funcionar sin conexión. No se usan cookies, analítica ni
+peticiones a servidores propios, y el audio se genera en el dispositivo.
 
 El estado guardado se sanea al cargar: si el JSON está corrupto, la versión no
 coincide o algún campo es inválido, se aplican valores seguros por defecto sin
@@ -210,7 +251,9 @@ adicionales, la orientación de plicas, las restricciones de alteraciones, el
 generador de ejercicios con opciones únicas, la bolsa aleatoria equilibrada, el
 motor de sesión, el umbral de aprobación, la normalización de preferencias, el
 saneado de la persistencia, el libro de fallos y las sesiones del repaso
-adaptativo, el manifiesto PWA, los iconos y la configuración del service worker.
+adaptativo, la lógica del entrenamiento auditivo (catálogo de notas e
+intervalos, opciones únicas, feedback, sesión y secuencias de audio), el
+manifiesto PWA, los iconos y la configuración del service worker.
 
 ## Despliegue en Vercel
 

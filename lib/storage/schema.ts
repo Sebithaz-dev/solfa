@@ -7,6 +7,11 @@ import {
   type FreePracticeSettings,
 } from "../practice/settings";
 import {
+  DEFAULT_EAR_SETTINGS,
+  normalizeEarSettings,
+  type EarTrainingSettings,
+} from "../ear/settings";
+import {
   createEmptyReviewState,
   sanitizeReviewState,
   type ReviewState,
@@ -21,6 +26,7 @@ export interface Preferences {
   readonly theme: ThemePreference;
   readonly lastClef: ClefId;
   readonly freePractice: FreePracticeSettings;
+  readonly earTraining: EarTrainingSettings;
 }
 
 export interface LevelProgress {
@@ -49,6 +55,8 @@ export interface PersistedState {
     readonly levels: LevelProgressMap;
   };
   readonly stats: StatsState;
+  /** Estadísticas del entrenamiento auditivo, separadas de la lectura. */
+  readonly earStats: StatsState;
   /** Libro de fallos por clave para el repaso adaptativo. */
   readonly review: ReviewState;
 }
@@ -69,11 +77,18 @@ export function createDefaultState(): PersistedState {
       theme: "system",
       lastClef: "treble",
       freePractice: { ...DEFAULT_FREE_PRACTICE_SETTINGS },
+      earTraining: { ...DEFAULT_EAR_SETTINGS },
     },
     progress: {
       levels: createEmptyLevelProgress(),
     },
     stats: {
+      totalAnswered: 0,
+      totalCorrect: 0,
+      totalIncorrect: 0,
+      bestStreak: 0,
+    },
+    earStats: {
       totalAnswered: 0,
       totalCorrect: 0,
       totalIncorrect: 0,
@@ -199,11 +214,13 @@ export function parsePersistedState(raw: string | null): PersistedState {
       theme,
       lastClef,
       freePractice: normalizeFreeSettings(rawPreferences.freePractice),
+      earTraining: normalizeEarSettings(rawPreferences.earTraining),
     },
     progress: {
       levels: sanitizeLevels(rawProgress.levels),
     },
     stats: sanitizeStats(rawStats),
+    earStats: sanitizeStats(parsed.earStats),
     review: sanitizeReviewState(parsed.review),
   };
 }

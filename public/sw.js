@@ -34,6 +34,7 @@ const APP_ROUTES = [
   "/lectura/niveles/7",
   "/lectura/niveles/8",
   "/lectura/repaso",
+  "/oido",
 ];
 
 const BASE_ASSETS = [
@@ -42,6 +43,7 @@ const BASE_ASSETS = [
   "/icons/icon-192.png",
   "/icons/icon-512.png",
   "/icons/icon-maskable-512.png",
+  "/icon.svg",
   "/fonts/bravura.woff2",
   "/fonts/academico.woff2",
 ];

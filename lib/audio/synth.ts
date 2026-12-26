@@ -1,0 +1,196 @@
+/**
+ * Sintetizador local con Web Audio API. No usa archivos de audio externos:
+ * cada nota se genera con osciladores y una envolvente suave, de modo que
+ * funciona sin conexión y sin peticiones de red.
+ */
+
+export interface ToneSpec {
+  readonly midi: number;
+  readonly start: number;
+  readonly duration: number;
+}
+
+const NOTE_DURATION = 0.95;
+const INTERVAL_FIRST_DURATION = 0.62;
+const INTERVAL_GAP = 0.08;
+const INTERVAL_SECOND_DURATION = 0.95;
+
+/** Secuencia de una sola nota. */
+export function buildNoteTones(midi: number): ToneSpec[] {
+  return [{ midi, start: 0, duration: NOTE_DURATION }];
+}
+
+/** Dos notas ascendentes separadas por el número de semitonos indicado. */
+export function buildIntervalTones(
+  rootMidi: number,
+  semitones: number,
+): ToneSpec[] {
+  return [
+    { midi: rootMidi, start: 0, duration: INTERVAL_FIRST_DURATION },
+    {
+      midi: rootMidi + semitones,
+      start: INTERVAL_FIRST_DURATION + INTERVAL_GAP,
+      duration: INTERVAL_SECOND_DURATION,
+    },
+  ];
+}
+
+export function midiToFrequency(midi: number): number {
+  return 440 * 2 ** ((midi - 69) / 12);
+}
+
+type AudioContextWindow = Window & {
+  webkitAudioContext?: typeof AudioContext;
+};
+
+let audioContext: AudioContext | null = null;
+let activeSources: AudioScheduledSourceNode[] = [];
+let activeGains: GainNode[] = [];
+let endTimer: ReturnType<typeof setTimeout> | null = null;
+
+function getAudioContext(): AudioContext | null {
+  if (typeof window === "undefined") return null;
+  if (audioContext) return audioContext;
+
+  const audioWindow = window as AudioContextWindow;
+  const Ctor = window.AudioContext ?? audioWindow.webkitAudioContext;
+  if (typeof Ctor !== "function") return null;
+
+  try {
+    audioContext = new Ctor();
+    return audioContext;
+  } catch {
+    return null;
+  }
+}
+
+export function isAudioSupported(): boolean {
+  if (typeof window === "undefined") return false;
+  const audioWindow = window as AudioContextWindow;
+  return (
+    typeof (window.AudioContext ?? audioWindow.webkitAudioContext) ===
+    "function"
+  );
+}
+
+/**
+ * Crea o reanuda el contexto de audio. Conviene llamarla desde un gesto del
+ * usuario (por ejemplo, el botón de empezar) para desbloquear el sonido.
+ */
+export function unlockAudio(): boolean {
+  const ctx = getAudioContext();
+  if (!ctx) return false;
+  if (ctx.state === "suspended") {
+    void ctx.resume().catch(() => {});
+  }
+  return true;
+}
+
+export function stopAudio(): void {
+  if (endTimer !== null) {
+    clearTimeout(endTimer);
+    endTimer = null;
+  }
+  for (const source of activeSources) {
+    try {
+      source.stop();
+    } catch {
+      // Ya estaba detenido.
+    }
+    try {
+      source.disconnect();
+    } catch {
+      // Ya estaba desconectado.
+    }
+  }
+  activeSources = [];
+  for (const gain of activeGains) {
+    try {
+      gain.disconnect();
+    } catch {
+      // Ya estaba desconectado.
+    }
+  }
+  activeGains = [];
+}
+
+/**
+ * Reproduce una secuencia de notas sintetizadas. Devuelve false si el
+ * navegador no ofrece Web Audio o no hay tonos; nunca lanza errores.
+ */
+export function playTones(
+  tones: readonly ToneSpec[],
+  onEnded?: () => void,
+): boolean {
+  if (tones.length === 0) return false;
+  const ctx = getAudioContext();
+  if (!ctx) return false;
+
+  stopAudio();
+  if (ctx.state === "suspended") {
+    void ctx.resume().catch(() => {});
+  }
+
+  const baseTime = ctx.currentTime + 0.04;
+  let latestEnd = 0;
+
+  for (const tone of tones) {
+    const startTime = baseTime + Math.max(0, tone.start);
+    const duration = Math.max(0.12, tone.duration);
+    const endTime = startTime + duration;
+    latestEnd = Math.max(latestEnd, endTime);
+
+    const frequency = midiToFrequency(tone.midi);
+
+    const envelope = ctx.createGain();
+    envelope.connect(ctx.destination);
+
+    const fundamental = ctx.createOscillator();
+    fundamental.type = "triangle";
+    fundamental.frequency.setValueAtTime(frequency, startTime);
+    fundamental.connect(envelope);
+
+    const overtone = ctx.createOscillator();
+    overtone.type = "sine";
+    overtone.frequency.setValueAtTime(frequency * 2, startTime);
+    const overtoneGain = ctx.createGain();
+    overtoneGain.gain.setValueAtTime(0.2, startTime);
+    overtone.connect(overtoneGain);
+    overtoneGain.connect(envelope);
+
+    const peak = 0.24;
+    const attack = Math.min(0.02, duration * 0.25);
+    const decayEnd = startTime + Math.min(0.18, duration * 0.4);
+    const releaseStart = Math.max(
+      decayEnd + 0.02,
+      endTime - Math.min(0.12, duration * 0.25),
+    );
+
+    envelope.gain.setValueAtTime(0.0001, startTime);
+    envelope.gain.exponentialRampToValueAtTime(peak, startTime + attack);
+    envelope.gain.exponentialRampToValueAtTime(peak * 0.62, decayEnd);
+    envelope.gain.setValueAtTime(peak * 0.62, releaseStart);
+    envelope.gain.exponentialRampToValueAtTime(0.0001, endTime);
+
+    fundamental.start(startTime);
+    overtone.start(startTime);
+    fundamental.stop(endTime + 0.03);
+    overtone.stop(endTime + 0.03);
+
+    activeSources.push(fundamental, overtone);
+    activeGains.push(envelope, overtoneGain);
+  }
+
+  const totalMs = Math.max(
+    40,
+    Math.ceil((latestEnd - baseTime + 0.08) * 1000),
+  );
+  endTimer = setTimeout(() => {
+    endTimer = null;
+    activeSources = [];
+    activeGains = [];
+    onEnded?.();
+  }, totalMs);
+
+  return true;
+}

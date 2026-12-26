@@ -48,12 +48,13 @@ describe("manifest de la PWA", () => {
     );
   });
 
-  it("ofrece accesos directos a práctica libre, niveles y repaso", () => {
+  it("ofrece accesos directos a práctica libre, niveles, repaso y oído", () => {
     const urls = (manifest().shortcuts ?? []).map((shortcut) => shortcut.url);
     expect(urls).toEqual([
       "/lectura/libre",
       "/lectura/niveles",
       "/lectura/repaso",
+      "/oido",
     ]);
   });
 
@@ -95,6 +96,7 @@ describe("service worker", () => {
       '"/lectura/libre"',
       '"/lectura/niveles"',
       '"/lectura/repaso"',
+      '"/oido"',
     ]) {
       expect(sw).toContain(route);
     }

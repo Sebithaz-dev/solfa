@@ -5,13 +5,14 @@ import { buttonClassName } from "@/components/ui/Button";
 import {
   ArrowRightIcon,
   BookIcon,
+  HeadphonesIcon,
   SlidersIcon,
 } from "@/components/ui/Icons";
 
 export const metadata = {
   title: "Lectura musical",
   description:
-    "Elige entre práctica libre, ocho niveles progresivos y repaso adaptativo para entrenar tu lectura musical.",
+    "Elige entre práctica libre, ocho niveles progresivos y repaso adaptativo para entrenar tu lectura musical. También puedes entrenar el oído con notas e intervalos.",
 };
 
 export default function LecturaPage() {
@@ -99,12 +100,43 @@ export default function LecturaPage() {
         <ReviewSummaryCard />
       </div>
 
+      <section className="card mt-5 flex flex-col items-start justify-between gap-5 p-6 sm:flex-row sm:items-center sm:p-8">
+        <div className="flex items-start gap-4">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-accent-strong">
+            <HeadphonesIcon className="h-6 w-6" />
+          </span>
+          <div>
+            <p className="eyebrow">Entrenamiento auditivo</p>
+            <h2 className="mt-1 font-display text-2xl font-semibold tracking-[-0.015em] text-ink">
+              ¿Y si practicas escuchando?
+            </h2>
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
+              Reconoce notas e intervalos al oído con audio sintetizado en tu
+              navegador y corrección inmediata. Tu historial de oído se guarda
+              aparte del de lectura.
+            </p>
+          </div>
+        </div>
+        <Link
+          href="/oido"
+          className={buttonClassName({
+            variant: "secondary",
+            size: "lg",
+            className: "w-full shrink-0 sm:w-auto",
+          })}
+        >
+          Ir al entrenamiento auditivo
+          <ArrowRightIcon className="h-4 w-4" />
+        </Link>
+      </section>
+
       <aside className="mt-8 rounded-2xl border border-line bg-surface/50 px-5 py-4 text-sm leading-relaxed text-muted">
         <strong className="font-semibold text-ink">Cómo se guarda el avance:</strong>{" "}
         los niveles aprobados, las estadísticas y los fallos pendientes de
-        repaso se almacenan por clave en el navegador de este dispositivo.
-        Puedes reiniciar el progreso cuando quieras desde el panel superior sin
-        perder tus preferencias.
+        repaso se almacenan por clave en el navegador de este dispositivo. El
+        entrenamiento auditivo guarda su propio historial. Puedes reiniciar el
+        progreso cuando quieras desde el panel superior sin perder tus
+        preferencias.
       </aside>
     </div>
   );

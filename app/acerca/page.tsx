@@ -6,6 +6,7 @@ import {
   CheckIcon,
   DownloadIcon,
   GitHubIcon,
+  HeadphonesIcon,
 } from "@/components/ui/Icons";
 import {
   AUTHOR_HANDLE,
@@ -46,9 +47,9 @@ export default function AboutPage() {
           Leer música no debería ser un privilegio
         </h1>
         <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
-          SolFa es una herramienta libre para practicar lectura musical desde el
-          primer día. Sin cuentas, sin anuncios y sin pagos: solo un pentagrama,
-          una nota y una decisión que tomar.
+          SolFa es una herramienta libre para practicar lectura musical y
+          entrenamiento auditivo desde el primer día. Sin cuentas, sin anuncios
+          y sin pagos: solo un pentagrama o un sonido y una decisión que tomar.
         </p>
       </header>
 
@@ -131,6 +132,11 @@ export default function AboutPage() {
             bemoles que aparecen de verdad en la música, y el teclado fijo de
             Do a Si acepta enarmónicos como Fa♯ y Sol♭.
           </Principle>
+          <Principle title="Audio local y sin conexión">
+            El entrenamiento auditivo sintetiza cada nota con Web Audio API en
+            tu navegador. No descarga archivos de sonido ni depende de servicios
+            externos, así que puedes practicar el oído incluso sin conexión.
+          </Principle>
           <Principle title="Funciona sin conexión">
             SolFa es una aplicación web instalable. Tras la primera visita,
             puedes abrirla desde tu pantalla de inicio y practicar sin conexión:
@@ -192,7 +198,7 @@ export default function AboutPage() {
         <div className="card p-6 sm:p-7">
           <p className="eyebrow">Qué incluye esta versión</p>
           <h2 className="mt-2 font-display text-2xl font-semibold tracking-[-0.015em] text-ink">
-            MVP de lectura musical
+            MVP de lectura y oído musical
           </h2>
           <ul className="mt-4 space-y-2.5 text-sm leading-relaxed text-muted">
             {[
@@ -201,7 +207,8 @@ export default function AboutPage() {
               "Respuesta con opciones de nota o con un teclado de piano fijo de Do a Si.",
               "Ocho niveles de diez preguntas con aprobación en ocho aciertos.",
               "Repaso adaptativo que prioriza las notas y posiciones falladas.",
-              "Corrección inmediata con explicación de cada posición.",
+              "Entrenamiento auditivo: reconocer notas e intervalos con audio sintetizado en el navegador.",
+              "Corrección inmediata con explicación de cada posición o intervalo.",
               "Aplicación instalable y utilizable sin conexión tras la primera carga.",
               "Tema claro, oscuro o según el sistema, y diseño adaptable a móvil.",
               "Datos guardados solo en el navegador y opción de reiniciar progreso.",
@@ -225,9 +232,8 @@ export default function AboutPage() {
           </p>
           <ul className="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-1">
             {[
-              "Entrenamiento auditivo con audio",
               "Armaduras y tonalidades",
-              "Intervalos y acordes",
+              "Acordes y armonía",
               "Ritmo y figuras musicales",
               "Cuentas opcionales para sincronizar",
             ].map((item) => (
@@ -299,6 +305,16 @@ export default function AboutPage() {
         <Link href="/lectura/libre" className={buttonClassName({ size: "lg" })}>
           Practicar ahora
           <ArrowRightIcon className="h-4 w-4" />
+        </Link>
+        <Link
+          href="/oido"
+          className={buttonClassName({
+            variant: "secondary",
+            size: "lg",
+          })}
+        >
+          <HeadphonesIcon className="h-4 w-4" />
+          Entrenar el oído
         </Link>
         <Link
           href="/lectura/niveles"

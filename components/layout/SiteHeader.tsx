@@ -7,9 +7,10 @@ import { LogoMark } from "./LogoMark";
 import { ThemeToggle } from "./ThemeToggle";
 
 const NAV_LINKS = [
-  { href: "/", label: "Inicio" },
-  { href: "/lectura", label: "Lectura musical" },
-  { href: "/acerca", label: "Acerca de SolFa" },
+  { href: "/", label: "Inicio", ariaLabel: "Inicio" },
+  { href: "/lectura", label: "Lectura", ariaLabel: "Lectura musical" },
+  { href: "/oido", label: "Oído", ariaLabel: "Oído musical" },
+  { href: "/acerca", label: "Acerca", ariaLabel: "Acerca de SolFa" },
 ] as const;
 
 function isActive(pathname: string, href: string): boolean {
@@ -44,6 +45,7 @@ export function SiteHeader() {
               <Link
                 key={link.href}
                 href={link.href}
+                aria-label={link.ariaLabel}
                 aria-current={active ? "page" : undefined}
                 className={`rounded-full px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                   active

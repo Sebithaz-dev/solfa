@@ -18,6 +18,17 @@ describe("persistencia local versionada", () => {
     expect(state.preferences.lastClef).toBe("treble");
     expect(state.preferences.freePractice.includeAccidentals).toBe(false);
     expect(state.preferences.freePractice.includeLedgerLines).toBe(false);
+    expect(state.preferences.earTraining).toEqual({
+      mode: "note",
+      includeAccidentals: false,
+      difficulty: "normal",
+    });
+    expect(state.earStats).toEqual({
+      totalAnswered: 0,
+      totalCorrect: 0,
+      totalIncorrect: 0,
+      bestStreak: 0,
+    });
   });
 
   it("cae en los valores por defecto ante JSON corrupto o versión desconocida", () => {
@@ -43,9 +54,15 @@ describe("persistencia local versionada", () => {
             minPosition: -99,
             maxPosition: 99,
           },
+          earTraining: {
+            mode: "acorde",
+            includeAccidentals: "sí",
+            difficulty: "imposible",
+          },
         },
         progress: "corrupto",
         stats: { totalAnswered: -5, totalCorrect: "muchos" },
+        earStats: { totalAnswered: -3, totalCorrect: "muchos" },
       }),
     );
 
@@ -55,8 +72,19 @@ describe("persistencia local versionada", () => {
     expect(state.preferences.freePractice.includeLedgerLines).toBe(false);
     expect(state.preferences.freePractice.minPosition).toBe(0);
     expect(state.preferences.freePractice.maxPosition).toBe(8);
+    expect(state.preferences.earTraining).toEqual({
+      mode: "note",
+      includeAccidentals: false,
+      difficulty: "normal",
+    });
     expect(state.progress.levels.treble).toEqual({});
     expect(state.stats).toEqual({
+      totalAnswered: 0,
+      totalCorrect: 0,
+      totalIncorrect: 0,
+      bestStreak: 0,
+    });
+    expect(state.earStats).toEqual({
       totalAnswered: 0,
       totalCorrect: 0,
       totalIncorrect: 0,
@@ -77,6 +105,11 @@ describe("persistencia local versionada", () => {
           includeAccidentals: true,
           minPosition: -4,
           maxPosition: 12,
+        },
+        earTraining: {
+          mode: "interval",
+          includeAccidentals: true,
+          difficulty: "expert",
         },
       },
       progress: {
@@ -105,6 +138,12 @@ describe("persistencia local versionada", () => {
         totalIncorrect: 2,
         bestStreak: 99,
       },
+      earStats: {
+        totalAnswered: 7,
+        totalCorrect: 5,
+        totalIncorrect: 2,
+        bestStreak: 99,
+      },
     };
 
     const state = parsePersistedState(JSON.stringify(stored));
@@ -130,6 +169,17 @@ describe("persistencia local versionada", () => {
       totalIncorrect: 2,
       bestStreak: 10,
     });
+    expect(state.preferences.earTraining).toEqual({
+      mode: "interval",
+      includeAccidentals: true,
+      difficulty: "expert",
+    });
+    expect(state.earStats).toEqual({
+      totalAnswered: 7,
+      totalCorrect: 5,
+      totalIncorrect: 2,
+      bestStreak: 5,
+    });
   });
 
   it("serializa y vuelve a leer un estado completo sin pérdida", () => {
@@ -147,6 +197,11 @@ describe("persistencia local versionada", () => {
           maxPosition: 10,
           answerMethod: "choices",
         },
+        earTraining: {
+          mode: "interval",
+          includeAccidentals: false,
+          difficulty: "expert",
+        },
       },
       progress: {
         levels: {
@@ -163,6 +218,12 @@ describe("persistencia local versionada", () => {
         totalCorrect: 9,
         totalIncorrect: 1,
         bestStreak: 9,
+      },
+      earStats: {
+        totalAnswered: 15,
+        totalCorrect: 11,
+        totalIncorrect: 4,
+        bestStreak: 5,
       },
       review: {
         treble: {},
@@ -204,6 +265,17 @@ describe("persistencia local versionada", () => {
     const state = parsePersistedState(JSON.stringify(legacy));
     expect(state.stats.totalAnswered).toBe(4);
     expect(state.preferences.freePractice.answerMethod).toBe("choices");
+    expect(state.preferences.earTraining).toEqual({
+      mode: "note",
+      includeAccidentals: false,
+      difficulty: "normal",
+    });
+    expect(state.earStats).toEqual({
+      totalAnswered: 0,
+      totalCorrect: 0,
+      totalIncorrect: 0,
+      bestStreak: 0,
+    });
     expect(state.review).toEqual({
       treble: {},
       alto: {},

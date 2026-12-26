@@ -21,11 +21,11 @@ const fraunces = Fraunces({
 
 export const metadata: Metadata = {
   title: {
-    default: "SolFa · Lectura musical libre",
+    default: "SolFa · Lectura y oído musical",
     template: "%s · SolFa",
   },
   description:
-    "Practica lectura musical a tu ritmo con claves de Sol, Do y Fa. Práctica libre, ocho niveles progresivos, repaso adaptativo de fallos y progreso local, gratis y de código abierto.",
+    "Practica lectura musical y entrenamiento auditivo a tu ritmo: claves de Sol, Do y Fa, práctica libre, niveles progresivos, repaso adaptativo, notas e intervalos con audio local y progreso en tu navegador.",
   applicationName: "SolFa",
   authors: [{ name: "Comunidad SolFa" }],
   icons: {
@@ -55,12 +55,14 @@ export const metadata: Metadata = {
     "clave de do",
     "solfeo",
     "práctica musical",
+    "entrenamiento auditivo",
+    "intervalos musicales",
     "código abierto",
   ],
   openGraph: {
-    title: "SolFa · Lectura musical libre",
+    title: "SolFa · Lectura y oído musical",
     description:
-      "Practica lectura musical a tu ritmo con claves de Sol, Do y Fa. Gratis y de código abierto.",
+      "Practica lectura musical y entrena el oído con notas e intervalos. Gratis y de código abierto.",
     locale: "es_ES",
     type: "website",
     siteName: "SolFa",

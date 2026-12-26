@@ -50,8 +50,8 @@ function ResetProgressControl() {
       className="flex flex-wrap items-center justify-end gap-2 rounded-2xl border border-danger/30 bg-surface p-2"
     >
       <span className="px-1.5 text-xs leading-snug text-danger-strong">
-        ¿Borrar niveles, estadísticas y fallos del repaso? Se conservan tus
-        preferencias.
+        ¿Borrar niveles, estadísticas (también las de oído) y fallos del
+        repaso? Se conservan tus preferencias.
       </span>
       <Button
         variant="danger"

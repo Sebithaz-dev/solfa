@@ -289,6 +289,74 @@
   .piano-black-key[data-state="dimmed"] {
     opacity: 0.4;
   }
+
+  /* Entrenamiento auditivo: escenario de escucha y botón principal. */
+  .ear-stage {
+    background:
+      radial-gradient(
+        circle at 50% 18%,
+        color-mix(in srgb, var(--accent) 12%, transparent),
+        transparent 68%
+      ),
+      color-mix(in srgb, var(--bg) 55%, transparent);
+  }
+
+  .ear-play-button {
+    touch-action: manipulation;
+    box-shadow:
+      0 6px 0 var(--accent-solid-hover),
+      0 16px 28px -14px color-mix(in srgb, var(--accent) 60%, transparent);
+  }
+
+  .ear-play-button:active {
+    transform: translateY(3px);
+    box-shadow:
+      0 3px 0 var(--accent-solid-hover),
+      0 10px 18px -12px color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+
+  .ear-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    border: 1.5px solid color-mix(in srgb, var(--accent) 50%, transparent);
+    pointer-events: none;
+    animation: ear-ring 1500ms ease-out infinite;
+  }
+
+  .ear-ring-delay {
+    animation-delay: 750ms;
+  }
+
+  .ear-eq-bar {
+    display: block;
+    width: 5px;
+    height: 1.25rem;
+    border-radius: 9999px;
+    background: var(--accent);
+    opacity: 0.32;
+    transform-origin: bottom;
+    transition:
+      opacity 200ms ease,
+      transform 200ms ease;
+  }
+
+  .ear-eq-bar:nth-child(2n) {
+    height: 1rem;
+  }
+
+  .ear-eq-bar:nth-child(3n) {
+    height: 1.45rem;
+  }
+
+  .ear-eq.is-playing .ear-eq-bar {
+    opacity: 0.9;
+    animation: ear-eq 720ms ease-in-out infinite alternate;
+  }
+
+  .ear-speaker-live {
+    animation: ear-speaker 520ms ease-in-out infinite alternate;
+  }
 }
 
 @keyframes question-in {
@@ -343,6 +411,35 @@
   to {
     opacity: 1;
     transform: translateX(0);
+  }
+}
+
+@keyframes ear-ring {
+  from {
+    transform: scale(0.84);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.32);
+    opacity: 0;
+  }
+}
+
+@keyframes ear-eq {
+  from {
+    transform: scaleY(0.35);
+  }
+  to {
+    transform: scaleY(1.65);
+  }
+}
+
+@keyframes ear-speaker {
+  from {
+    transform: scale(0.93);
+  }
+  to {
+    transform: scale(1.06);
   }
 }
 

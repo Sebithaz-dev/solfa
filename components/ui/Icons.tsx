@@ -86,6 +86,16 @@ export function HeadphonesIcon(props: IconProps) {
   );
 }
 
+export function SpeakerIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="M4 9.5v5h3.2l4.3 3.5V6L7.2 9.5H4Z" />
+      <path d="M15.4 9.3a4 4 0 0 1 0 5.4" />
+      <path d="M18.2 6.7a7.6 7.6 0 0 1 0 10.6" />
+    </IconBase>
+  );
+}
+
 export function SunIcon(props: IconProps) {
   return (
     <IconBase {...props}>

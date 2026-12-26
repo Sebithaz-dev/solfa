@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EarModeIllustration } from "@/components/ear/EarIllustrations";
 import { HeroScore } from "@/components/home/HeroScore";
 import { StaffNote } from "@/components/music/StaffNote";
 import { buttonClassName } from "@/components/ui/Button";
@@ -78,8 +79,8 @@ export default function HomePage() {
 
             <p className="mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
               SolFa convierte el reconocimiento de notas en un hábito diario.
-              Practica con claves de Sol, Do y Fa, recibe correcciones claras al
-              momento y sigue tu avance sin cuentas ni complicaciones.
+              Practica lectura con claves de Sol, Do y Fa o entrena el oído con
+              notas e intervalos, sin cuentas ni complicaciones.
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -205,7 +206,7 @@ export default function HomePage() {
       <section className="border-y border-line bg-surface/40">
         <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
           <div className="max-w-2xl">
-            <p className="eyebrow">Dos maneras de practicar</p>
+            <p className="eyebrow">Dentro de lectura musical</p>
             <h2 className="mt-2 font-display text-3xl font-semibold tracking-[-0.025em] text-ink sm:text-4xl">
               Elige tu propio camino
             </h2>
@@ -273,49 +274,81 @@ export default function HomePage() {
       </section>
 
       <section className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
-        <div className="card grid gap-8 overflow-hidden p-6 sm:p-8 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
+        <div className="card grid gap-8 overflow-hidden p-6 sm:p-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-line bg-bg/60 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-muted">
-              Próximamente
+            <span className="inline-flex items-center gap-2 rounded-full border border-accent/25 bg-accent-soft/70 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-accent-strong">
+              <HeadphonesIcon className="h-3.5 w-3.5" />
+              Nuevo · Entrenamiento auditivo
             </span>
             <h2 className="mt-4 font-display text-3xl font-semibold tracking-[-0.025em] text-ink sm:text-4xl">
-              El siguiente paso: entrenamiento auditivo
+              Entrena el oído, un sonido cada vez
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
-              Hoy SolFa se centra en reconocer lo que ves en el pentagrama. El
-              entrenamiento auditivo —escuchar una nota o un intervalo y
-              reconocerlo— llegará en una versión posterior.
+              Reconoce una nota por su sonido o la distancia entre dos notas
+              seguidas. Escucha las veces que necesites, elige entre opciones y
+              recibe corrección al instante con un consejo breve.
             </p>
-            <p className="mt-4 inline-flex items-start gap-2 rounded-2xl border border-line bg-bg/50 px-3.5 py-2.5 text-xs leading-relaxed text-muted sm:text-sm">
-              <HeadphonesIcon className="mt-0.5 h-4 w-4 shrink-0" />
-              Todavía no está disponible en esta versión. No hay audio ni
-              ejercicios de oído activos.
-            </p>
+            <ul className="mt-5 space-y-2.5">
+              <Bullet>
+                Dos modos: reconocer notas e identificar intervalos.
+              </Bullet>
+              <Bullet>
+                Audio sintetizado en tu navegador, sin archivos externos y
+                funcional sin conexión.
+              </Bullet>
+              <Bullet>
+                Tu progreso de oído se guarda aparte del de lectura musical.
+              </Bullet>
+            </ul>
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+              <Link
+                href="/oido"
+                className={buttonClassName({ size: "lg" })}
+              >
+                Configurar entrenamiento auditivo
+                <ArrowRightIcon className="h-4 w-4" />
+              </Link>
+            </div>
           </div>
 
-          <div className="rounded-3xl border border-dashed border-line bg-bg/40 p-5 sm:p-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.1em] text-muted">
-              En la hoja de ruta
-            </p>
-            <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
-              {[
-                "Entrenamiento auditivo",
-                "Armaduras y tonalidades",
-                "Intervalos",
-                "Ritmo y figuras",
-              ].map((item) => (
-                <li
-                  key={item}
-                  className="flex items-center gap-2 rounded-xl border border-line bg-surface/70 px-3 py-2.5 text-sm font-medium text-muted"
+          <div className="rounded-3xl border border-line bg-bg/45 p-4 sm:p-6">
+            <div className="grid gap-3 sm:grid-cols-2">
+              {(
+                [
+                  {
+                    mode: "note",
+                    title: "Reconocer notas",
+                    detail: "Suena una nota y eliges su nombre.",
+                  },
+                  {
+                    mode: "interval",
+                    title: "Reconocer intervalos",
+                    detail: "Suenan dos notas y eliges la distancia.",
+                  },
+                ] as const
+              ).map((card) => (
+                <div
+                  key={card.mode}
+                  className="rounded-2xl border border-line bg-surface p-3"
                 >
-                  <span
-                    className="h-1.5 w-1.5 shrink-0 rounded-full bg-line"
-                    aria-hidden="true"
+                  <EarModeIllustration
+                    mode={card.mode}
+                    className="h-24 w-full"
                   />
-                  {item}
-                </li>
+                  <p className="mt-3 text-sm font-semibold text-ink">
+                    {card.title}
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-muted">
+                    {card.detail}
+                  </p>
+                </div>
               ))}
-            </ul>
+            </div>
+            <p className="mt-4 rounded-2xl border border-line bg-surface/70 px-4 py-3 text-xs leading-relaxed text-muted sm:text-sm">
+              <strong className="font-semibold text-ink">100 % local:</strong>{" "}
+              cada sonido se genera con Web Audio API en tu dispositivo, incluso
+              sin conexión.
+            </p>
           </div>
         </div>
 
