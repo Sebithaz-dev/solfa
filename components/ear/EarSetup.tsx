@@ -6,16 +6,25 @@ import { Button } from "@/components/ui/Button";
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
+  CheckIcon,
   InfoIcon,
   PlayIcon,
   SpeakerIcon,
 } from "@/components/ui/Icons";
 import { playTones, stopAudio, unlockAudio } from "@/lib/audio/synth";
-import { getEarPreviewTones } from "@/lib/ear/audio";
+import {
+  getEarPreviewTones,
+  getEarReferenceTones,
+} from "@/lib/ear/audio";
 import {
   EAR_MODE_OPTIONS,
   type EarTrainingSettings,
 } from "@/lib/ear/settings";
+import {
+  getEarTonality,
+  getTonalitiesByMode,
+  type EarTonalityId,
+} from "@/lib/ear/tonalities";
 import {
   DIFFICULTY_OPTIONS,
   OPTION_COUNTS,
@@ -28,11 +37,17 @@ interface EarSetupProps {
   onStart: () => void;
 }
 
-type EarStepId = "mode" | "accidentals" | "difficulty" | "summary";
+type EarStepId =
+  | "mode"
+  | "tonality"
+  | "accidentals"
+  | "difficulty"
+  | "summary";
 type StepDirection = "forward" | "back";
 
 const ALL_STEPS: readonly EarStepId[] = [
   "mode",
+  "tonality",
   "accidentals",
   "difficulty",
   "summary",
@@ -40,10 +55,16 @@ const ALL_STEPS: readonly EarStepId[] = [
 
 const STEP_LABELS: Readonly<Record<EarStepId, string>> = {
   mode: "Modo",
+  tonality: "Tonalidad",
   accidentals: "Alteraciones",
   difficulty: "Dificultad",
   summary: "Resumen",
 };
+
+const TONALITY_GROUPS = [
+  { mode: "major", label: "Tonalidades mayores" },
+  { mode: "minor", label: "Tonalidades menores" },
+] as const;
 
 const NATURAL_NOTES = ["Do", "Re", "Mi", "Fa", "Sol", "La", "Si"];
 const ALTERED_NOTES = ["Do♯", "Re♯", "Fa♯", "Sol♯", "La♯"];
@@ -58,6 +79,12 @@ function getStepCopy(
         title: "¿Qué quieres entrenar?",
         description:
           "Elige si quieres reconocer una nota por su sonido o la distancia entre dos notas.",
+      };
+    case "tonality":
+      return {
+        title: "¿En qué tonalidad?",
+        description:
+          "Elige un centro tonal del círculo de quintas. Su tónica será el sonido de referencia al reconocer notas.",
       };
     case "accidentals":
       return {
@@ -153,7 +180,9 @@ function EarSetupWizard({ onStart }: EarSetupProps) {
 
   const settings = state.preferences.earTraining;
   const visibleSteps = ALL_STEPS.filter(
-    (step) => step !== "accidentals" || settings.mode === "note",
+    (step) =>
+      (step !== "accidentals" && step !== "tonality") ||
+      settings.mode === "note",
   );
   const indexInVisible = visibleSteps.indexOf(stepId);
   const currentStep =
@@ -209,7 +238,12 @@ function EarSetupWizard({ onStart }: EarSetupProps) {
 
   const handleTestSound = () => {
     unlockAudio();
-    playTones(getEarPreviewTones());
+    playTones(getEarPreviewTones(settings));
+  };
+
+  const handlePlayReference = () => {
+    unlockAudio();
+    playTones(getEarReferenceTones(settings.tonality));
   };
 
   const renderStep = () => {
@@ -247,12 +281,100 @@ function EarSetupWizard({ onStart }: EarSetupProps) {
               </p>
               <p className="mt-1 text-xs leading-relaxed text-muted sm:text-sm">
                 {settings.mode === "note"
-                  ? "Escucharás una sola nota y elegirás su nombre. Puedes oír Do de referencia antes de responder; con alteraciones se incluyen las 12 notas de la octava."
+                  ? "Escucharás una sola nota y elegirás su nombre. Puedes oír la tónica de la tonalidad que elijas como referencia; con alteraciones se incluyen las 12 notas de la octava."
                   : "Escucharás dos notas seguidas, primero la grave y después la aguda, y elegirás qué intervalo forman. La dificultad decide cuántos intervalos posibles entran."}
               </p>
             </div>
           </div>
         );
+
+      case "tonality": {
+        const tonality = getEarTonality(settings.tonality);
+        return (
+          <div>
+            <div className="space-y-5">
+              {TONALITY_GROUPS.map((group) => (
+                <div key={group.mode}>
+                  <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+                    <h3 className="text-sm font-semibold text-ink">
+                      {group.label}
+                    </h3>
+                    <span className="text-[11px] text-muted">
+                      Orden del círculo de quintas
+                    </span>
+                  </div>
+                  <div
+                    role="group"
+                    aria-label={group.label}
+                    className="grid grid-cols-2 gap-2 sm:grid-cols-4"
+                  >
+                    {getTonalitiesByMode(group.mode).map((item) => {
+                      const active = settings.tonality === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() =>
+                            updateSettings({
+                              tonality: item.id as EarTonalityId,
+                            })
+                          }
+                          className={`relative flex min-h-[3.25rem] flex-col items-start justify-center rounded-2xl border px-3 py-2 pr-7 text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface active:translate-y-px ${
+                            active
+                              ? "border-accent bg-accent-soft/65 shadow-sm"
+                              : "border-line bg-bg/35 hover:border-accent/60 hover:bg-accent-soft/25"
+                          }`}
+                        >
+                          <span
+                            className={`text-[13px] font-semibold leading-tight ${
+                              active ? "text-accent-strong" : "text-ink"
+                            }`}
+                          >
+                            {item.label}
+                          </span>
+                          <span className="mt-0.5 text-[11px] font-medium text-muted">
+                            {item.signatureLabel}
+                          </span>
+                          {active && (
+                            <CheckIcon
+                              aria-hidden="true"
+                              className="absolute right-2.5 top-2.5 h-3.5 w-3.5 text-accent-strong"
+                            />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-line bg-bg/40 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-muted">
+                  Sonido de referencia
+                </p>
+                <p className="mt-0.5 text-sm font-semibold text-ink">
+                  {tonality.tonicLabel}{" "}
+                  <span className="font-normal text-muted">
+                    · {tonality.label} · {tonality.signatureLabel}
+                  </span>
+                </p>
+              </div>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={handlePlayReference}
+                className="shrink-0"
+              >
+                <SpeakerIcon className="h-3.5 w-3.5" />
+                Oír {tonality.tonicLabel}
+              </Button>
+            </div>
+          </div>
+        );
+      }
 
       case "accidentals":
         return (
@@ -360,13 +482,14 @@ function EarSetupWizard({ onStart }: EarSetupProps) {
             (option) => option.value === settings.difficulty,
           ) ?? DIFFICULTY_OPTIONS[1];
         const optionCount = OPTION_COUNTS[settings.difficulty];
+        const summaryTonality = getEarTonality(settings.tonality);
         const modeLabel =
           settings.mode === "note"
             ? "Reconocer notas"
             : "Reconocer intervalos";
         const summarySentence =
           settings.mode === "note"
-            ? `Escucharás una nota y elegirás su nombre entre ${optionCount} opciones. ${
+            ? `Escucharás una nota y elegirás su nombre entre ${optionCount} opciones. Referencia: ${summaryTonality.tonicLabel} (${summaryTonality.label}). ${
                 settings.includeAccidentals
                   ? "Se incluyen las 12 notas de la octava."
                   : "Solo notas naturales."
@@ -385,6 +508,11 @@ function EarSetupWizard({ onStart }: EarSetupProps) {
           },
           ...(settings.mode === "note"
             ? [
+                {
+                  step: "tonality" as const,
+                  label: "Tonalidad",
+                  value: `${summaryTonality.label} · referencia ${summaryTonality.tonicLabel}`,
+                },
                 {
                   step: "accidentals" as const,
                   label: "Alteraciones",
@@ -426,7 +554,9 @@ function EarSetupWizard({ onStart }: EarSetupProps) {
                     className="mt-3"
                   >
                     <SpeakerIcon className="h-3.5 w-3.5" />
-                    Probar sonido
+                    {settings.mode === "note"
+                      ? "Probar referencia"
+                      : "Probar sonido"}
                   </Button>
                 </div>
               </div>

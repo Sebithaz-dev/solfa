@@ -32,6 +32,15 @@ import {
   normalizeEarSettings,
   type EarTrainingSettings,
 } from "@/lib/ear/settings";
+import {
+  EAR_TONALITIES,
+  getEarTonality,
+  getNoteLabelForSpelling,
+  getRelativeTonality,
+  getTonalitiesByMode,
+  getTonalityReferenceMidi,
+  isEarTonalityId,
+} from "@/lib/ear/tonalities";
 import { OPTION_COUNTS, type Difficulty } from "@/lib/practice/settings";
 
 const NATURAL_IDS = ["C", "D", "E", "F", "G", "A", "B"];
@@ -42,6 +51,7 @@ describe("ajustes del entrenamiento auditivo", () => {
       mode: "note",
       includeAccidentals: false,
       difficulty: "normal",
+      tonality: "C-major",
     });
     expect(EAR_MODE_OPTIONS.map((option) => option.value)).toEqual([
       "note",
@@ -64,19 +74,90 @@ describe("ajustes del entrenamiento auditivo", () => {
         mode: "interval",
         includeAccidentals: true,
         difficulty: "easy",
+        tonality: "G-major",
       }),
     ).toEqual({
       mode: "interval",
       includeAccidentals: true,
       difficulty: "easy",
+      tonality: "G-major",
     });
     expect(normalizeEarSettings({ mode: "note", difficulty: "expert" })).toEqual(
       {
         mode: "note",
         includeAccidentals: false,
         difficulty: "expert",
+        tonality: "C-major",
       },
     );
+    expect(
+      normalizeEarSettings({ mode: "note", tonality: "G#-mayor" }).tonality,
+    ).toBe("C-major");
+  });
+});
+
+describe("tonalidades del círculo de quintas", () => {
+  it("incluye las 12 tonalidades mayores y sus 12 menores relativas", () => {
+    expect(EAR_TONALITIES).toHaveLength(24);
+    expect(new Set(EAR_TONALITIES.map((item) => item.id)).size).toBe(24);
+    expect(getTonalitiesByMode("major")).toHaveLength(12);
+    expect(getTonalitiesByMode("minor")).toHaveLength(12);
+    expect(getTonalitiesByMode("major").map((item) => item.label)).toEqual([
+      "Do mayor",
+      "Sol mayor",
+      "Re mayor",
+      "La mayor",
+      "Mi mayor",
+      "Si mayor",
+      "Fa♯ / Sol♭ mayor",
+      "Re♭ mayor",
+      "La♭ mayor",
+      "Mi♭ mayor",
+      "Si♭ mayor",
+      "Fa mayor",
+    ]);
+    expect(getTonalitiesByMode("minor").map((item) => item.label)).toEqual([
+      "La menor",
+      "Mi menor",
+      "Si menor",
+      "Fa♯ menor",
+      "Do♯ menor",
+      "Sol♯ menor",
+      "Re♯ / Mi♭ menor",
+      "Si♭ menor",
+      "Fa menor",
+      "Do menor",
+      "Sol menor",
+      "Re menor",
+    ]);
+  });
+
+  it("valida identificadores y empareja relativas", () => {
+    expect(isEarTonalityId("G-major")).toBe(true);
+    expect(isEarTonalityId("C#-major")).toBe(false);
+    expect(isEarTonalityId("A-minor")).toBe(true);
+    expect(isEarTonalityId("H-major")).toBe(false);
+    expect(getEarTonality("desconocida").id).toBe("C-major");
+    expect(getRelativeTonality(getEarTonality("G-major")).id).toBe("E-minor");
+    expect(getRelativeTonality(getEarTonality("A-minor")).id).toBe("C-major");
+  });
+
+  it("calcula la altura de la tónica como sonido de referencia", () => {
+    expect(getTonalityReferenceMidi("C-major")).toBe(60);
+    expect(getTonalityReferenceMidi("G-major")).toBe(67);
+    expect(getTonalityReferenceMidi("F-major")).toBe(65);
+    expect(getTonalityReferenceMidi("A-minor")).toBe(69);
+    expect(getTonalityReferenceMidi("Bb-major")).toBe(70);
+    expect(getTonalityReferenceMidi("F#-major")).toBe(66);
+  });
+
+  it("usa sostenidos o bemoles según la grafía de cada tonalidad", () => {
+    expect(getNoteLabelForSpelling(1, "sharp")).toBe("Do♯");
+    expect(getNoteLabelForSpelling(10, "sharp")).toBe("La♯");
+    expect(getNoteLabelForSpelling(1, "flat")).toBe("Re♭");
+    expect(getNoteLabelForSpelling(10, "flat")).toBe("Si♭");
+    expect(getNoteLabelForSpelling(6, "flat")).toBe("Sol♭");
+    expect(getNoteLabelForSpelling(2, "flat")).toBe("Re");
   });
 });
 
@@ -127,6 +208,7 @@ describe("catálogo de notas e intervalos", () => {
         mode: "interval",
         includeAccidentals: false,
         difficulty: "easy",
+        tonality: "C-major",
       }),
     ).toHaveLength(5);
   });
@@ -141,6 +223,7 @@ describe("preguntas de entrenamiento auditivo", () => {
           mode: "note",
           includeAccidentals,
           difficulty,
+          tonality: "C-major",
         };
         const pool = getEarNoteTargets(includeAccidentals);
         for (const target of pool) {
@@ -176,6 +259,7 @@ describe("preguntas de entrenamiento auditivo", () => {
         mode: "interval",
         includeAccidentals: false,
         difficulty,
+        tonality: "C-major",
       };
       for (const interval of getEarIntervals(difficulty)) {
         const question = createEarQuestion(
@@ -222,6 +306,64 @@ describe("preguntas de entrenamiento auditivo", () => {
         "invalid-interval",
       ),
     ).toThrow(/Intervalo desconocido/);
+  });
+
+  it("aplica la grafía y el consejo de la tonalidad elegida", () => {
+    const rng = createSeededRng(17);
+    const flatSettings: EarTrainingSettings = {
+      ...DEFAULT_EAR_SETTINGS,
+      includeAccidentals: true,
+      difficulty: "expert",
+      tonality: "Bb-major",
+    };
+    const flatQuestion = createEarQuestion(
+      flatSettings,
+      "A#",
+      rng,
+      "flat-note",
+    );
+    expect(flatQuestion.kind).toBe("ear-note");
+    expect(flatQuestion.correctLabel).toBe("Si♭");
+    expect(
+      flatQuestion.options.find((option) => option.id === "A#")?.label,
+    ).toBe("Si♭");
+    expect(flatQuestion.options.map((option) => option.label)).toContain(
+      "Mi♭",
+    );
+    if (flatQuestion.kind !== "ear-note") {
+      throw new Error("Se esperaba una pregunta de nota");
+    }
+    expect(getEarFeedback(flatQuestion, false).tip).toContain(
+      "Si♭ es la tónica",
+    );
+
+    const sharpQuestion = createEarQuestion(
+      {
+        ...DEFAULT_EAR_SETTINGS,
+        tonality: "G-major",
+      },
+      "G",
+      rng,
+      "g-note",
+    );
+    if (sharpQuestion.kind !== "ear-note") {
+      throw new Error("Se esperaba una pregunta de nota");
+    }
+    expect(sharpQuestion.correctLabel).toBe("Sol");
+    expect(sharpQuestion.target.tip).toContain("es la tónica");
+    const nonTonic = createEarQuestion(
+      {
+        ...DEFAULT_EAR_SETTINGS,
+        tonality: "G-major",
+      },
+      "C",
+      rng,
+      "c-note",
+    );
+    if (nonTonic.kind !== "ear-note") {
+      throw new Error("Se esperaba una pregunta de nota");
+    }
+    expect(nonTonic.target.tip).toContain("7 semitonos por debajo de Sol");
   });
 
   it("produce secuencias de opciones estables con la misma semilla", () => {
@@ -275,6 +417,7 @@ describe("feedback del entrenamiento auditivo", () => {
       mode: "interval",
       includeAccidentals: false,
       difficulty: "expert",
+      tonality: "C-major",
     };
     const tritone = createEarQuestion(
       intervalSettings,
@@ -439,6 +582,7 @@ describe("audio local del entrenamiento auditivo", () => {
         mode: "interval",
         includeAccidentals: false,
         difficulty: "normal",
+        tonality: "C-major",
       },
       "P5",
       rng,
@@ -453,6 +597,11 @@ describe("audio local del entrenamiento auditivo", () => {
     );
 
     expect(getEarReferenceTones()).toEqual(buildNoteTones(REFERENCE_MIDI));
+    expect(getEarReferenceTones("G-major")).toEqual(buildNoteTones(67));
+    expect(getEarReferenceTones("Bb-major")).toEqual(buildNoteTones(70));
+    expect(
+      getEarPreviewTones({ mode: "note", tonality: "G-major" }),
+    ).toEqual(buildNoteTones(67));
     expect(getEarPreviewTones()).toEqual(
       buildIntervalTones(REFERENCE_MIDI, 7),
     );

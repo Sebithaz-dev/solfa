@@ -44,12 +44,14 @@ en el propio navegador, sin descargar archivos externos.
 - **Entrenamiento auditivo con audio local**: un apartado propio en `/oido`
   para entrenar el oído con la misma experiencia paso a paso. Permite
   reconocer notas (una nota y su nombre) o intervalos (dos notas seguidas y su
-  distancia). Incluye notas naturales o con sostenidos (12 clases de altura sin
-  enarmónicos duplicados), intervalos según dificultad, 3/4/6 opciones,
-  repetición ilimitada, botón grande de escucha, Do de referencia en el modo de
-  notas, corrección con explicación breve y estadísticas propias separadas de
-  las de lectura. El sonido se genera con Web Audio API en el navegador, por lo
-  que funciona sin conexión y sin archivos de audio externos.
+  distancia). En el modo de notas se elige una tonalidad entre las 24 del
+  círculo de quintas (12 mayores y 12 menores) y su tónica funciona como sonido
+  de referencia. Incluye notas naturales o con alteraciones (12 clases de altura
+  sin enarmónicos duplicados), intervalos según dificultad, 3/4/6 opciones,
+  repetición ilimitada, botón grande de escucha, corrección con explicación
+  breve y estadísticas propias separadas de las de lectura. El sonido se genera
+  con Web Audio API en el navegador, por lo que funciona sin conexión y sin
+  archivos de audio externos.
 - **Corrección educativa inmediata**: tras cada respuesta se indica si es
   correcta, cuál era la nota y qué posición ocupa en el pentagrama o qué
   intervalo sonaba.
@@ -77,7 +79,7 @@ en el propio navegador, sin descargar archivos externos.
 
 Quedan fuera, por ahora:
 
-- Armaduras, tonalidades, acordes y armonía.
+- Armaduras dibujadas en el pentagrama, acordes y armonía.
 - Ritmo y figuras musicales.
 - Cuentas, sincronización en la nube o backend de cualquier tipo.
 
@@ -153,9 +155,14 @@ resumen editable antes de empezar y sesión con corrección inmediata.
 - **Modos**: reconocer notas (suena una nota y eliges su nombre) o reconocer
   intervalos (suenan dos notas ascendentes, primero la grave y después la
   aguda, y eliges la distancia).
+- **Tonalidad**: en el modo de notas eliges una de las 24 tonalidades del
+  círculo de quintas (12 mayores y sus 12 menores relativas, de 0 a 6
+  alteraciones). La tónica de la tonalidad elegida es el sonido de referencia:
+  por ejemplo, en Sol mayor se oye un Sol. Las notas alteradas se nombran con
+  sostenidos o bemoles según la grafía de la tonalidad, sin duplicar
+  enarmónicos que suenan igual.
 - **Alteraciones**: en el modo de notas puedes limitarte a las siete notas
-  naturales o incluir las cinco alteradas. Se usan nombres canónicos con
-  sostenidos para evitar opciones enarmónicas que suenan igual.
+  naturales o incluir las cinco alteradas.
 - **Dificultad**: fácil, normal o experto, con 3, 4 o 6 opciones. En
   intervalos también determina el conjunto disponible: intervalos frecuentes
   en fácil, habituales en normal y los doce intervalos (incluido el tritono)
@@ -251,9 +258,10 @@ adicionales, la orientación de plicas, las restricciones de alteraciones, el
 generador de ejercicios con opciones únicas, la bolsa aleatoria equilibrada, el
 motor de sesión, el umbral de aprobación, la normalización de preferencias, el
 saneado de la persistencia, el libro de fallos y las sesiones del repaso
-adaptativo, la lógica del entrenamiento auditivo (catálogo de notas e
-intervalos, opciones únicas, feedback, sesión y secuencias de audio), el
-manifiesto PWA, los iconos y la configuración del service worker.
+adaptativo, la lógica del entrenamiento auditivo (catálogo de notas,
+tonalidades del círculo de quintas e intervalos, opciones únicas, feedback,
+sesión y secuencias de audio), el manifiesto PWA, los iconos y la configuración
+del service worker.
 
 ## Despliegue en Vercel
 
@@ -286,9 +294,8 @@ Las propuestas y mejoras son bienvenidas:
 
 ## Hoja de ruta
 
-- Entrenamiento auditivo con audio.
-- Armaduras y tonalidades.
-- Intervalos y acordes.
+- Armaduras y lectura tonal en el pentagrama.
+- Más modos de entrenamiento auditivo (acordes y melodías).
 - Ritmo y figuras musicales.
 - Sincronización opcional entre dispositivos.
 

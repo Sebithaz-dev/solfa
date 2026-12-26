@@ -5,6 +5,12 @@ import {
   type Difficulty,
 } from "../practice/settings";
 import type { EarMode, EarTrainingSettings } from "./settings";
+import {
+  getEarTonality,
+  getNoteLabelForSpelling,
+  getTonalityReferenceMidi,
+  type EarTonality,
+} from "./tonalities";
 
 /** Do central (C4): referencia para escuchar y punto de partida de las notas. */
 export const REFERENCE_MIDI = 60;
@@ -28,7 +34,7 @@ export const EAR_NOTE_TARGETS: readonly EarNoteTarget[] = [
     label: "Do",
     pitchClass: 0,
     midi: 60,
-    tip: "Do central (C4) es la referencia: si suena igual que el Do de referencia, es Do.",
+    tip: "Do central (C4) es el punto de partida de la octava.",
   },
   {
     id: "C#",
@@ -227,6 +233,43 @@ export function getEarNoteTargets(
       );
 }
 
+export function getEarPitchClassLabel(
+  pitchClass: number,
+  tonality: EarTonality,
+): string {
+  return getNoteLabelForSpelling(pitchClass, tonality.spelling);
+}
+
+/** Consejo breve de una nota relativo a la tónica de la tonalidad elegida. */
+export function getEarNoteTip(
+  target: EarNoteTarget,
+  tonality: EarTonality,
+  label: string,
+): string {
+  const offset = target.midi - getTonalityReferenceMidi(tonality.id);
+  if (offset === 0) {
+    return `${label} es la tónica: suena igual que la referencia.`;
+  }
+  const distance = Math.abs(offset);
+  const semitones = distance === 1 ? "semitono" : "semitonos";
+  const direction = offset > 0 ? "por encima" : "por debajo";
+  return `${label} suena ${distance} ${semitones} ${direction} de ${tonality.tonicLabel}, la referencia.`;
+}
+
+function localizeNoteTargets(
+  pool: readonly EarNoteTarget[],
+  tonality: EarTonality,
+): readonly EarNoteTarget[] {
+  return pool.map((target) => {
+    const label = getEarPitchClassLabel(target.pitchClass, tonality);
+    return {
+      ...target,
+      label,
+      tip: getEarNoteTip(target, tonality, label),
+    };
+  });
+}
+
 export function getEarIntervals(
   difficulty: Difficulty,
 ): readonly EarInterval[] {
@@ -300,7 +343,11 @@ export function createEarQuestion(
   const optionCount = OPTION_COUNTS[settings.difficulty];
 
   if (settings.mode === "note") {
-    const pool = getEarNoteTargets(settings.includeAccidentals);
+    const tonality = getEarTonality(settings.tonality);
+    const pool = localizeNoteTargets(
+      getEarNoteTargets(settings.includeAccidentals),
+      tonality,
+    );
     const target = pool.find((item) => item.id === targetId);
     if (!target) {
       throw new Error(`Nota desconocida para el modo de oído: ${targetId}`);

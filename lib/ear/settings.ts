@@ -2,6 +2,11 @@ import {
   isDifficulty,
   type Difficulty,
 } from "../practice/settings";
+import {
+  DEFAULT_EAR_TONALITY_ID,
+  isEarTonalityId,
+  type EarTonalityId,
+} from "./tonalities";
 
 export type EarMode = "note" | "interval";
 
@@ -9,12 +14,15 @@ export interface EarTrainingSettings {
   readonly mode: EarMode;
   readonly includeAccidentals: boolean;
   readonly difficulty: Difficulty;
+  /** Centro tonal elegido para el modo de reconocimiento de notas. */
+  readonly tonality: EarTonalityId;
 }
 
 export const DEFAULT_EAR_SETTINGS: EarTrainingSettings = {
   mode: "note",
   includeAccidentals: false,
   difficulty: "normal",
+  tonality: DEFAULT_EAR_TONALITY_ID,
 };
 
 export const EAR_MODE_OPTIONS: readonly {
@@ -57,5 +65,8 @@ export function normalizeEarSettings(input: unknown): EarTrainingSettings {
     difficulty: isDifficulty(input.difficulty)
       ? input.difficulty
       : DEFAULT_EAR_SETTINGS.difficulty,
+    tonality: isEarTonalityId(input.tonality)
+      ? input.tonality
+      : DEFAULT_EAR_SETTINGS.tonality,
   };
 }

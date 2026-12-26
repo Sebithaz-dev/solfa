@@ -22,6 +22,7 @@ describe("persistencia local versionada", () => {
       mode: "note",
       includeAccidentals: false,
       difficulty: "normal",
+      tonality: "C-major",
     });
     expect(state.earStats).toEqual({
       totalAnswered: 0,
@@ -76,6 +77,7 @@ describe("persistencia local versionada", () => {
       mode: "note",
       includeAccidentals: false,
       difficulty: "normal",
+      tonality: "C-major",
     });
     expect(state.progress.levels.treble).toEqual({});
     expect(state.stats).toEqual({
@@ -173,6 +175,7 @@ describe("persistencia local versionada", () => {
       mode: "interval",
       includeAccidentals: true,
       difficulty: "expert",
+      tonality: "C-major",
     });
     expect(state.earStats).toEqual({
       totalAnswered: 7,
@@ -201,6 +204,7 @@ describe("persistencia local versionada", () => {
           mode: "interval",
           includeAccidentals: false,
           difficulty: "expert",
+          tonality: "G-major",
         },
       },
       progress: {
@@ -269,6 +273,7 @@ describe("persistencia local versionada", () => {
       mode: "note",
       includeAccidentals: false,
       difficulty: "normal",
+      tonality: "C-major",
     });
     expect(state.earStats).toEqual({
       totalAnswered: 0,

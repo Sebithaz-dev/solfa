@@ -26,6 +26,7 @@ import {
   type EarSessionState,
 } from "@/lib/ear/session";
 import type { EarTrainingSettings } from "@/lib/ear/settings";
+import { getEarTonality } from "@/lib/ear/tonalities";
 import type { SessionStats } from "@/lib/exercises/types";
 
 interface EarRunnerProps {
@@ -75,9 +76,11 @@ function getModeTitle(settings: EarTrainingSettings): string {
 }
 
 function getModeDescription(settings: EarTrainingSettings): string {
-  return settings.mode === "note"
-    ? "Escucha la nota y elige su nombre."
-    : "Escucha las dos notas y elige el intervalo.";
+  if (settings.mode === "note") {
+    const tonality = getEarTonality(settings.tonality);
+    return `Escucha la nota y elige su nombre. Referencia: ${tonality.tonicLabel} (${tonality.label}).`;
+  }
+  return "Escucha las dos notas y elige el intervalo.";
 }
 
 export function EarRunner({
@@ -108,7 +111,7 @@ export function EarRunner({
   }, [question, startAudio]);
 
   const playReference = () => {
-    startAudio(getEarReferenceTones());
+    startAudio(getEarReferenceTones(settings.tonality));
   };
 
   // Reproduce la pregunta automáticamente al aparecer (y al pasar a la
@@ -296,7 +299,8 @@ export function EarRunner({
                   onClick={playReference}
                 >
                   <SpeakerIcon className="h-3.5 w-3.5" />
-                  Oír Do de referencia
+                  Oír {getEarTonality(settings.tonality).tonicLabel} de
+                  referencia
                 </Button>
               </div>
             )}
