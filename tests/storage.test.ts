@@ -20,7 +20,6 @@ describe("persistencia local versionada", () => {
     expect(state.preferences.freePractice.includeLedgerLines).toBe(false);
     expect(state.preferences.earTraining).toEqual({
       mode: "note",
-      includeAccidentals: false,
       difficulty: "normal",
       tonality: "C-major",
     });
@@ -75,7 +74,6 @@ describe("persistencia local versionada", () => {
     expect(state.preferences.freePractice.maxPosition).toBe(8);
     expect(state.preferences.earTraining).toEqual({
       mode: "note",
-      includeAccidentals: false,
       difficulty: "normal",
       tonality: "C-major",
     });
@@ -173,7 +171,6 @@ describe("persistencia local versionada", () => {
     });
     expect(state.preferences.earTraining).toEqual({
       mode: "interval",
-      includeAccidentals: true,
       difficulty: "expert",
       tonality: "C-major",
     });
@@ -202,7 +199,6 @@ describe("persistencia local versionada", () => {
         },
         earTraining: {
           mode: "interval",
-          includeAccidentals: false,
           difficulty: "expert",
           tonality: "G-major",
         },
@@ -271,7 +267,6 @@ describe("persistencia local versionada", () => {
     expect(state.preferences.freePractice.answerMethod).toBe("choices");
     expect(state.preferences.earTraining).toEqual({
       mode: "note",
-      includeAccidentals: false,
       difficulty: "normal",
       tonality: "C-major",
     });

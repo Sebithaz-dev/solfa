@@ -12,15 +12,16 @@ export type EarMode = "note" | "interval";
 
 export interface EarTrainingSettings {
   readonly mode: EarMode;
-  readonly includeAccidentals: boolean;
   readonly difficulty: Difficulty;
-  /** Centro tonal elegido para el modo de reconocimiento de notas. */
+  /**
+   * Centro tonal del modo de reconocimiento de notas. Determina la escala que
+   * se usa en el ejercicio y la tónica de referencia.
+   */
   readonly tonality: EarTonalityId;
 }
 
 export const DEFAULT_EAR_SETTINGS: EarTrainingSettings = {
   mode: "note",
-  includeAccidentals: false,
   difficulty: "normal",
   tonality: DEFAULT_EAR_TONALITY_ID,
 };
@@ -58,10 +59,6 @@ export function normalizeEarSettings(input: unknown): EarTrainingSettings {
     mode: isEarMode(input.mode)
       ? input.mode
       : DEFAULT_EAR_SETTINGS.mode,
-    includeAccidentals:
-      typeof input.includeAccidentals === "boolean"
-        ? input.includeAccidentals
-        : DEFAULT_EAR_SETTINGS.includeAccidentals,
     difficulty: isDifficulty(input.difficulty)
       ? input.difficulty
       : DEFAULT_EAR_SETTINGS.difficulty,

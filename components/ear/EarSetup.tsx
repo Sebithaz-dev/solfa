@@ -21,6 +21,7 @@ import {
   type EarTrainingSettings,
 } from "@/lib/ear/settings";
 import {
+  getEarScale,
   getEarTonality,
   getTonalitiesByMode,
   type EarTonalityId,
@@ -37,18 +38,12 @@ interface EarSetupProps {
   onStart: () => void;
 }
 
-type EarStepId =
-  | "mode"
-  | "tonality"
-  | "accidentals"
-  | "difficulty"
-  | "summary";
+type EarStepId = "mode" | "tonality" | "difficulty" | "summary";
 type StepDirection = "forward" | "back";
 
 const ALL_STEPS: readonly EarStepId[] = [
   "mode",
   "tonality",
-  "accidentals",
   "difficulty",
   "summary",
 ];
@@ -56,7 +51,6 @@ const ALL_STEPS: readonly EarStepId[] = [
 const STEP_LABELS: Readonly<Record<EarStepId, string>> = {
   mode: "Modo",
   tonality: "Tonalidad",
-  accidentals: "Alteraciones",
   difficulty: "Dificultad",
   summary: "Resumen",
 };
@@ -65,9 +59,6 @@ const TONALITY_GROUPS = [
   { mode: "major", label: "Tonalidades mayores" },
   { mode: "minor", label: "Tonalidades menores" },
 ] as const;
-
-const NATURAL_NOTES = ["Do", "Re", "Mi", "Fa", "Sol", "La", "Si"];
-const ALTERED_NOTES = ["Do♯", "Re♯", "Fa♯", "Sol♯", "La♯"];
 
 function getStepCopy(
   step: EarStepId,
@@ -84,13 +75,7 @@ function getStepCopy(
       return {
         title: "¿En qué tonalidad?",
         description:
-          "Elige un centro tonal del círculo de quintas. Su tónica será el sonido de referencia al reconocer notas.",
-      };
-    case "accidentals":
-      return {
-        title: "¿Incluimos alteraciones?",
-        description:
-          "Sin alteraciones solo oirás las siete notas naturales. Con sostenidos se añaden las cinco notas alteradas de la octava.",
+          "Elige un centro tonal del círculo de quintas. Las notas del ejercicio se limitan a su escala y su tónica será el sonido de referencia.",
       };
     case "difficulty":
       return {
@@ -115,14 +100,12 @@ function getDifficultyDescription(
 ): string {
   if (settings.mode === "note") {
     if (difficulty === "easy") {
-      return "3 opciones para identificar la nota con calma.";
+      return "3 opciones entre las 7 notas de la escala.";
     }
     if (difficulty === "normal") {
-      return "4 opciones: un equilibrio cómodo para practicar cada día.";
+      return "4 opciones entre las 7 notas de la escala.";
     }
-    return settings.includeAccidentals
-      ? "6 opciones entre las 12 notas de la octava."
-      : "6 opciones entre las 7 notas naturales.";
+    return "6 opciones entre las 7 notas de la escala.";
   }
   if (difficulty === "easy") {
     return "3 opciones entre los intervalos más frecuentes.";
@@ -180,9 +163,7 @@ function EarSetupWizard({ onStart }: EarSetupProps) {
 
   const settings = state.preferences.earTraining;
   const visibleSteps = ALL_STEPS.filter(
-    (step) =>
-      (step !== "accidentals" && step !== "tonality") ||
-      settings.mode === "note",
+    (step) => step !== "tonality" || settings.mode === "note",
   );
   const indexInVisible = visibleSteps.indexOf(stepId);
   const currentStep =
@@ -281,7 +262,7 @@ function EarSetupWizard({ onStart }: EarSetupProps) {
               </p>
               <p className="mt-1 text-xs leading-relaxed text-muted sm:text-sm">
                 {settings.mode === "note"
-                  ? "Escucharás una sola nota y elegirás su nombre. Puedes oír la tónica de la tonalidad que elijas como referencia; con alteraciones se incluyen las 12 notas de la octava."
+                  ? "Escucharás una sola nota de la escala de la tonalidad que elijas y elegirás su nombre. Su tónica será el sonido de referencia."
                   : "Escucharás dos notas seguidas, primero la grave y después la aguda, y elegirás qué intervalo forman. La dificultad decide cuántos intervalos posibles entran."}
               </p>
             </div>
@@ -290,6 +271,7 @@ function EarSetupWizard({ onStart }: EarSetupProps) {
 
       case "tonality": {
         const tonality = getEarTonality(settings.tonality);
+        const scale = getEarScale(tonality);
         return (
           <div>
             <div className="space-y-5">
@@ -361,6 +343,10 @@ function EarSetupWizard({ onStart }: EarSetupProps) {
                     · {tonality.label} · {tonality.signatureLabel}
                   </span>
                 </p>
+                <p className="mt-1 text-xs leading-relaxed text-muted">
+                  Notas de la escala:{" "}
+                  {scale.map((note) => note.label).join(" · ")}
+                </p>
               </div>
               <Button
                 variant="secondary"
@@ -375,59 +361,6 @@ function EarSetupWizard({ onStart }: EarSetupProps) {
           </div>
         );
       }
-
-      case "accidentals":
-        return (
-          <div
-            role="group"
-            aria-label="Alteraciones"
-            className="grid gap-3 sm:grid-cols-2 sm:gap-4"
-          >
-            <SetupOptionCard
-              active={!settings.includeAccidentals}
-              onClick={() => updateSettings({ includeAccidentals: false })}
-            >
-              <span className="flex h-24 w-full flex-wrap items-center justify-center gap-2 rounded-2xl bg-surface-2/45 px-3">
-                {NATURAL_NOTES.map((name) => (
-                  <span
-                    key={name}
-                    className="rounded-xl border border-line bg-surface px-2.5 py-1.5 text-sm font-semibold text-ink shadow-sm"
-                  >
-                    {name}
-                  </span>
-                ))}
-              </span>
-              <span className="mt-3 block pr-8 text-base font-semibold text-ink">
-                Solo notas naturales
-              </span>
-              <span className="mt-1 block text-xs leading-relaxed text-muted sm:text-sm">
-                Las 7 notas de la octava: Do, Re, Mi, Fa, Sol, La y Si.
-              </span>
-            </SetupOptionCard>
-
-            <SetupOptionCard
-              active={settings.includeAccidentals}
-              onClick={() => updateSettings({ includeAccidentals: true })}
-            >
-              <span className="flex h-24 w-full flex-wrap items-center justify-center gap-2 rounded-2xl bg-surface-2/45 px-3">
-                {ALTERED_NOTES.map((name) => (
-                  <span
-                    key={name}
-                    className="rounded-xl border border-accent/40 bg-accent-soft px-2.5 py-1.5 text-sm font-semibold text-accent-strong shadow-sm"
-                  >
-                    {name}
-                  </span>
-                ))}
-              </span>
-              <span className="mt-3 block pr-8 text-base font-semibold text-ink">
-                Con sostenidos
-              </span>
-              <span className="mt-1 block text-xs leading-relaxed text-muted sm:text-sm">
-                Se añaden las 5 notas alteradas: Do♯, Re♯, Fa♯, Sol♯ y La♯.
-              </span>
-            </SetupOptionCard>
-          </div>
-        );
 
       case "difficulty":
         return (
@@ -487,13 +420,12 @@ function EarSetupWizard({ onStart }: EarSetupProps) {
           settings.mode === "note"
             ? "Reconocer notas"
             : "Reconocer intervalos";
+        const summaryScale = getEarScale(summaryTonality);
         const summarySentence =
           settings.mode === "note"
-            ? `Escucharás una nota y elegirás su nombre entre ${optionCount} opciones. Referencia: ${summaryTonality.tonicLabel} (${summaryTonality.label}). ${
-                settings.includeAccidentals
-                  ? "Se incluyen las 12 notas de la octava."
-                  : "Solo notas naturales."
-              }`
+            ? `Escucharás una nota de la escala de ${summaryTonality.label} (${summaryScale
+                .map((note) => note.label)
+                .join(", ")}) y elegirás su nombre entre ${optionCount} opciones. Referencia: ${summaryTonality.tonicLabel}.`
             : `Escucharás dos notas seguidas y elegirás qué intervalo forman entre ${optionCount} opciones.`;
 
         const rows: {
@@ -512,13 +444,6 @@ function EarSetupWizard({ onStart }: EarSetupProps) {
                   step: "tonality" as const,
                   label: "Tonalidad",
                   value: `${summaryTonality.label} · referencia ${summaryTonality.tonicLabel}`,
-                },
-                {
-                  step: "accidentals" as const,
-                  label: "Alteraciones",
-                  value: settings.includeAccidentals
-                    ? "Con sostenidos (12 notas)"
-                    : "Solo notas naturales",
                 },
               ]
             : []),

@@ -17,7 +17,7 @@ import {
   REFERENCE_MIDI,
   createEarQuestion,
   getEarIntervals,
-  getEarNoteTargets,
+  getEarNoteTargetsForTonality,
   getEarTargets,
 } from "@/lib/ear/questions";
 import {
@@ -34,8 +34,8 @@ import {
 } from "@/lib/ear/settings";
 import {
   EAR_TONALITIES,
+  getEarScale,
   getEarTonality,
-  getNoteLabelForSpelling,
   getRelativeTonality,
   getTonalitiesByMode,
   getTonalityReferenceMidi,
@@ -43,30 +43,28 @@ import {
 } from "@/lib/ear/tonalities";
 import { OPTION_COUNTS, type Difficulty } from "@/lib/practice/settings";
 
-const NATURAL_IDS = ["C", "D", "E", "F", "G", "A", "B"];
-
 describe("ajustes del entrenamiento auditivo", () => {
-  it("parte de reconocer notas naturales en dificultad normal", () => {
+  it("parte de reconocer notas en Do mayor y dificultad normal", () => {
     expect(DEFAULT_EAR_SETTINGS).toEqual({
       mode: "note",
-      includeAccidentals: false,
       difficulty: "normal",
       tonality: "C-major",
     });
+    expect("includeAccidentals" in DEFAULT_EAR_SETTINGS).toBe(false);
     expect(EAR_MODE_OPTIONS.map((option) => option.value)).toEqual([
       "note",
       "interval",
     ]);
   });
 
-  it("normaliza ajustes ausentes, corruptos o parciales", () => {
+  it("normaliza ajustes ausentes, corruptos o del formato anterior", () => {
     expect(normalizeEarSettings(undefined)).toEqual(DEFAULT_EAR_SETTINGS);
     expect(normalizeEarSettings("oído")).toEqual(DEFAULT_EAR_SETTINGS);
     expect(
       normalizeEarSettings({
         mode: "acorde",
-        includeAccidentals: "sí",
         difficulty: "imposible",
+        tonality: "H-major",
       }),
     ).toEqual(DEFAULT_EAR_SETTINGS);
     expect(
@@ -78,18 +76,27 @@ describe("ajustes del entrenamiento auditivo", () => {
       }),
     ).toEqual({
       mode: "interval",
-      includeAccidentals: true,
       difficulty: "easy",
       tonality: "G-major",
     });
     expect(normalizeEarSettings({ mode: "note", difficulty: "expert" })).toEqual(
       {
         mode: "note",
-        includeAccidentals: false,
         difficulty: "expert",
         tonality: "C-major",
       },
     );
+    expect(
+      normalizeEarSettings({
+        mode: "note",
+        includeAccidentals: true,
+        tonality: "D-major",
+      }),
+    ).toEqual({
+      mode: "note",
+      difficulty: "normal",
+      tonality: "D-major",
+    });
     expect(
       normalizeEarSettings({ mode: "note", tonality: "G#-mayor" }).tonality,
     ).toBe("C-major");
@@ -151,13 +158,45 @@ describe("tonalidades del círculo de quintas", () => {
     expect(getTonalityReferenceMidi("F#-major")).toBe(66);
   });
 
-  it("usa sostenidos o bemoles según la grafía de cada tonalidad", () => {
-    expect(getNoteLabelForSpelling(1, "sharp")).toBe("Do♯");
-    expect(getNoteLabelForSpelling(10, "sharp")).toBe("La♯");
-    expect(getNoteLabelForSpelling(1, "flat")).toBe("Re♭");
-    expect(getNoteLabelForSpelling(10, "flat")).toBe("Si♭");
-    expect(getNoteLabelForSpelling(6, "flat")).toBe("Sol♭");
-    expect(getNoteLabelForSpelling(2, "flat")).toBe("Re");
+  it("genera la escala diatónica correcta de cada tonalidad", () => {
+    expect(getEarScale(getEarTonality("C-major")).map((note) => note.label)).toEqual(
+      ["Do", "Re", "Mi", "Fa", "Sol", "La", "Si"],
+    );
+    expect(getEarScale(getEarTonality("D-major")).map((note) => note.label)).toEqual(
+      ["Re", "Mi", "Fa♯", "Sol", "La", "Si", "Do♯"],
+    );
+    expect(getEarScale(getEarTonality("D-major")).map((note) => note.pitchClass)).toEqual(
+      [2, 4, 6, 7, 9, 11, 1],
+    );
+    expect(getEarScale(getEarTonality("Bb-major")).map((note) => note.label)).toEqual(
+      ["Si♭", "Do", "Re", "Mi♭", "Fa", "Sol", "La"],
+    );
+    expect(getEarScale(getEarTonality("F#-major")).map((note) => note.label)).toEqual(
+      ["Fa♯", "Sol♯", "La♯", "Si", "Do♯", "Re♯", "Mi♯"],
+    );
+    expect(getEarScale(getEarTonality("D-minor")).map((note) => note.label)).toEqual(
+      ["Re", "Mi", "Fa", "Sol", "La", "Si♭", "Do"],
+    );
+    expect(getEarScale(getEarTonality("C-minor")).map((note) => note.label)).toEqual(
+      ["Do", "Re", "Mi♭", "Fa", "Sol", "La♭", "Si♭"],
+    );
+    expect(getEarScale(getEarTonality("D#-minor")).map((note) => note.label)).toEqual(
+      ["Re♯", "Mi♯", "Fa♯", "Sol♯", "La♯", "Si", "Do♯"],
+    );
+  });
+
+  it("todas las escalas tienen siete clases de altura y siete nombres únicos", () => {
+    for (const tonality of EAR_TONALITIES) {
+      const scale = getEarScale(tonality);
+      expect(scale).toHaveLength(7);
+      expect(new Set(scale.map((note) => note.pitchClass)).size).toBe(7);
+      expect(new Set(scale.map((note) => note.label)).size).toBe(7);
+      expect(scale[0].pitchClass).toBe(tonality.tonicPc);
+      expect(scale[0].label).toBe(tonality.tonicLabel);
+      for (const note of scale) {
+        expect(note.label).toMatch(/^(Do|Re|Mi|Fa|Sol|La|Si)[♯♭]*$/);
+      }
+    }
   });
 });
 
@@ -170,11 +209,41 @@ describe("catálogo de notas e intervalos", () => {
     expect(EAR_NOTE_TARGETS.some((note) => note.id === "Cb")).toBe(false);
   });
 
-  it("sin alteraciones solo ofrece las siete notas naturales", () => {
-    expect(getEarNoteTargets(false).map((note) => note.id)).toEqual(
-      NATURAL_IDS,
-    );
-    expect(getEarNoteTargets(true)).toEqual(EAR_NOTE_TARGETS);
+  it("limita las notas del ejercicio a la escala de la tonalidad", () => {
+    const dMajor = getEarNoteTargetsForTonality("D-major");
+    expect(dMajor.map((note) => note.id)).toEqual([
+      "D",
+      "E",
+      "F#",
+      "G",
+      "A",
+      "B",
+      "C#",
+    ]);
+    expect(dMajor.map((note) => note.label)).toEqual([
+      "Re",
+      "Mi",
+      "Fa♯",
+      "Sol",
+      "La",
+      "Si",
+      "Do♯",
+    ]);
+    const dMajorIds = new Set(dMajor.map((note) => note.id));
+    for (const forbidden of ["A#", "F", "C", "D#", "G#"]) {
+      expect(dMajorIds.has(forbidden)).toBe(false);
+    }
+
+    const flatMajor = getEarNoteTargetsForTonality("Bb-major");
+    expect(flatMajor.map((note) => note.label)).toEqual([
+      "Si♭",
+      "Do",
+      "Re",
+      "Mi♭",
+      "Fa",
+      "Sol",
+      "La",
+    ]);
   });
 
   it("define los doce intervalos y limita el conjunto según la dificultad", () => {
@@ -201,12 +270,11 @@ describe("catálogo de notas e intervalos", () => {
   it("elige el conjunto de objetivos según modo y ajustes", () => {
     expect(getEarTargets(DEFAULT_EAR_SETTINGS)).toHaveLength(7);
     expect(
-      getEarTargets({ ...DEFAULT_EAR_SETTINGS, includeAccidentals: true }),
-    ).toHaveLength(12);
+      getEarTargets({ ...DEFAULT_EAR_SETTINGS, tonality: "D-major" }),
+    ).toEqual(getEarNoteTargetsForTonality("D-major"));
     expect(
       getEarTargets({
         mode: "interval",
-        includeAccidentals: false,
         difficulty: "easy",
         tonality: "C-major",
       }),
@@ -215,34 +283,38 @@ describe("catálogo de notas e intervalos", () => {
 });
 
 describe("preguntas de entrenamiento auditivo", () => {
-  it("genera preguntas de nota con opciones únicas y el número adecuado", () => {
+  it("genera preguntas de nota limitadas a la escala de la tonalidad", () => {
     const rng = createSeededRng(42);
-    for (const difficulty of ["easy", "normal", "expert"] as const) {
-      for (const includeAccidentals of [false, true]) {
+    for (const tonality of EAR_TONALITIES) {
+      for (const difficulty of ["easy", "normal", "expert"] as const) {
         const settings: EarTrainingSettings = {
           mode: "note",
-          includeAccidentals,
           difficulty,
-          tonality: "C-major",
+          tonality: tonality.id as EarTrainingSettings["tonality"],
         };
-        const pool = getEarNoteTargets(includeAccidentals);
+        const pool = getEarNoteTargetsForTonality(tonality.id);
+        expect(pool).toHaveLength(7);
+        const poolIds = new Set(pool.map((target) => target.id));
+        const poolLabels = new Set(pool.map((target) => target.label));
         for (const target of pool) {
           const question = createEarQuestion(
             settings,
             target.id,
             rng,
-            `note-${target.id}`,
+            `note-${tonality.id}-${target.id}`,
           );
           expect(question.kind).toBe("ear-note");
-          expect(question.options).toHaveLength(
-            OPTION_COUNTS[difficulty],
-          );
+          expect(question.options).toHaveLength(OPTION_COUNTS[difficulty]);
           expect(new Set(question.options.map((option) => option.id)).size).toBe(
             question.options.length,
           );
-          expect(
-            question.options.some((option) => option.id === target.id),
-          ).toBe(true);
+          for (const option of question.options) {
+            expect(poolIds.has(option.id)).toBe(true);
+            expect(poolLabels.has(option.label)).toBe(true);
+          }
+          expect(question.options.some((option) => option.id === target.id)).toBe(
+            true,
+          );
           expect(question.correctAnswerId).toBe(target.id);
           expect(question.correctLabel).toBe(target.label);
           expect(question.notes).toEqual([target.midi]);
@@ -252,12 +324,46 @@ describe("preguntas de entrenamiento auditivo", () => {
     }
   });
 
+  it("en Re mayor nunca ofrece ni suena La♯, Fa natural ni Do natural", () => {
+    const rng = createSeededRng(123);
+    const settings: EarTrainingSettings = {
+      mode: "note",
+      difficulty: "expert",
+      tonality: "D-major",
+    };
+    const allowedIds = new Set(["D", "E", "F#", "G", "A", "B", "C#"]);
+    const seenIds = new Set<string>();
+    let session = createEarSession(settings, rng);
+    for (let index = 0; index < 40; index += 1) {
+      if (session.question.kind !== "ear-note") {
+        throw new Error("Se esperaba una pregunta de nota");
+      }
+      const { question } = session;
+      seenIds.add(question.target.id);
+      for (const option of question.options) {
+        expect(allowedIds.has(option.id)).toBe(true);
+        expect(typeof option.label).toBe("string");
+      }
+      for (const midi of question.notes) {
+        expect(allowedIds.has(question.target.id)).toBe(true);
+        expect(midi).toBe(question.target.midi);
+      }
+      expect(question.options.some((option) => option.id === "A#")).toBe(false);
+      session = advanceEarSession(
+        submitEarAnswer(session, session.question.correctAnswerId),
+      );
+    }
+    expect(seenIds.size).toBeGreaterThan(4);
+    for (const id of seenIds) {
+      expect(allowedIds.has(id)).toBe(true);
+    }
+  });
+
   it("genera preguntas de intervalo ascendente con la distancia correcta", () => {
     const rng = createSeededRng(7);
     for (const difficulty of ["easy", "normal", "expert"] as const) {
       const settings: EarTrainingSettings = {
         mode: "interval",
-        includeAccidentals: false,
         difficulty,
         tonality: "C-major",
       };
@@ -288,14 +394,17 @@ describe("preguntas de entrenamiento auditivo", () => {
     }
   });
 
-  it("rechaza objetivos desconocidos o fuera del conjunto activo", () => {
+  it("rechaza objetivos desconocidos o fuera de la escala activa", () => {
     const rng = createSeededRng(1);
     expect(() =>
+      createEarQuestion(DEFAULT_EAR_SETTINGS, "C#", rng, "invalid-note"),
+    ).toThrow(/Nota desconocida/);
+    expect(() =>
       createEarQuestion(
-        { ...DEFAULT_EAR_SETTINGS, includeAccidentals: false },
-        "C#",
+        { ...DEFAULT_EAR_SETTINGS, tonality: "D-major" },
+        "A#",
         rng,
-        "invalid-note",
+        "invalid-d-major",
       ),
     ).toThrow(/Nota desconocida/);
     expect(() =>
@@ -308,11 +417,10 @@ describe("preguntas de entrenamiento auditivo", () => {
     ).toThrow(/Intervalo desconocido/);
   });
 
-  it("aplica la grafía y el consejo de la tonalidad elegida", () => {
+  it("aplica la grafía, la escala y el consejo de la tonalidad elegida", () => {
     const rng = createSeededRng(17);
     const flatSettings: EarTrainingSettings = {
       ...DEFAULT_EAR_SETTINGS,
-      includeAccidentals: true,
       difficulty: "expert",
       tonality: "Bb-major",
     };
@@ -327,8 +435,8 @@ describe("preguntas de entrenamiento auditivo", () => {
     expect(
       flatQuestion.options.find((option) => option.id === "A#")?.label,
     ).toBe("Si♭");
-    expect(flatQuestion.options.map((option) => option.label)).toContain(
-      "Mi♭",
+    expect(flatQuestion.options.map((option) => option.label)).not.toContain(
+      "La♯",
     );
     if (flatQuestion.kind !== "ear-note") {
       throw new Error("Se esperaba una pregunta de nota");
@@ -338,10 +446,7 @@ describe("preguntas de entrenamiento auditivo", () => {
     );
 
     const sharpQuestion = createEarQuestion(
-      {
-        ...DEFAULT_EAR_SETTINGS,
-        tonality: "G-major",
-      },
+      { ...DEFAULT_EAR_SETTINGS, tonality: "G-major" },
       "G",
       rng,
       "g-note",
@@ -352,10 +457,7 @@ describe("preguntas de entrenamiento auditivo", () => {
     expect(sharpQuestion.correctLabel).toBe("Sol");
     expect(sharpQuestion.target.tip).toContain("es la tónica");
     const nonTonic = createEarQuestion(
-      {
-        ...DEFAULT_EAR_SETTINGS,
-        tonality: "G-major",
-      },
+      { ...DEFAULT_EAR_SETTINGS, tonality: "G-major" },
       "C",
       rng,
       "c-note",
@@ -364,6 +466,16 @@ describe("preguntas de entrenamiento auditivo", () => {
       throw new Error("Se esperaba una pregunta de nota");
     }
     expect(nonTonic.target.tip).toContain("7 semitonos por debajo de Sol");
+    expect(
+      getEarNoteTargetsForTonality("G-major").some(
+        (target) => target.id === "F#",
+      ),
+    ).toBe(true);
+    expect(
+      getEarNoteTargetsForTonality("G-major").some(
+        (target) => target.id === "F",
+      ),
+    ).toBe(false);
   });
 
   it("produce secuencias de opciones estables con la misma semilla", () => {
@@ -415,7 +527,6 @@ describe("feedback del entrenamiento auditivo", () => {
   it("describe intervalos con su número de semitonos y tritono", () => {
     const intervalSettings: EarTrainingSettings = {
       mode: "interval",
-      includeAccidentals: false,
       difficulty: "expert",
       tonality: "C-major",
     };
@@ -527,8 +638,8 @@ describe("sesión de entrenamiento auditivo", () => {
   it("reparte los objetivos de forma equilibrada antes de repetir", () => {
     const settings: EarTrainingSettings = {
       ...DEFAULT_EAR_SETTINGS,
-      includeAccidentals: false,
       difficulty: "normal",
+      tonality: "D-major",
     };
     let session = createEarSession(settings, createSeededRng(5));
     const observed: string[] = [];
@@ -541,6 +652,7 @@ describe("sesión de entrenamiento auditivo", () => {
       session = advanceEarSession(session);
     }
     expect(new Set(observed).size).toBe(7);
+    expect(new Set(observed)).toEqual(new Set(["D", "E", "F#", "G", "A", "B", "C#"]));
   });
 });
 
@@ -580,7 +692,6 @@ describe("audio local del entrenamiento auditivo", () => {
     const intervalQuestion = createEarQuestion(
       {
         mode: "interval",
-        includeAccidentals: false,
         difficulty: "normal",
         tonality: "C-major",
       },

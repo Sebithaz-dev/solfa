@@ -1,5 +1,4 @@
 export type TonalityMode = "major" | "minor";
-export type TonalitySpelling = "sharp" | "flat";
 
 export interface EarTonality {
   readonly id: string;
@@ -11,8 +10,6 @@ export interface EarTonality {
   readonly label: string;
   /** Armadura en notación abreviada, p. ej. «1♯» o «Sin alteraciones». */
   readonly signatureLabel: string;
-  /** Grafía de las notas alteradas: sostenidos o bemoles. */
-  readonly spelling: TonalitySpelling;
 }
 
 /**
@@ -29,7 +26,6 @@ const TONALITY_DEFINITIONS = [
     tonicLabel: "Do",
     label: "Do mayor",
     signatureLabel: "Sin alteraciones",
-    spelling: "sharp",
   },
   {
     id: "A-minor",
@@ -38,7 +34,6 @@ const TONALITY_DEFINITIONS = [
     tonicLabel: "La",
     label: "La menor",
     signatureLabel: "Sin alteraciones",
-    spelling: "sharp",
   },
   {
     id: "G-major",
@@ -47,7 +42,6 @@ const TONALITY_DEFINITIONS = [
     tonicLabel: "Sol",
     label: "Sol mayor",
     signatureLabel: "1♯",
-    spelling: "sharp",
   },
   {
     id: "E-minor",
@@ -56,7 +50,6 @@ const TONALITY_DEFINITIONS = [
     tonicLabel: "Mi",
     label: "Mi menor",
     signatureLabel: "1♯",
-    spelling: "sharp",
   },
   {
     id: "D-major",
@@ -65,7 +58,6 @@ const TONALITY_DEFINITIONS = [
     tonicLabel: "Re",
     label: "Re mayor",
     signatureLabel: "2♯",
-    spelling: "sharp",
   },
   {
     id: "B-minor",
@@ -74,7 +66,6 @@ const TONALITY_DEFINITIONS = [
     tonicLabel: "Si",
     label: "Si menor",
     signatureLabel: "2♯",
-    spelling: "sharp",
   },
   {
     id: "A-major",
@@ -83,7 +74,6 @@ const TONALITY_DEFINITIONS = [
     tonicLabel: "La",
     label: "La mayor",
     signatureLabel: "3♯",
-    spelling: "sharp",
   },
   {
     id: "F#-minor",
@@ -92,7 +82,6 @@ const TONALITY_DEFINITIONS = [
     tonicLabel: "Fa♯",
     label: "Fa♯ menor",
     signatureLabel: "3♯",
-    spelling: "sharp",
   },
   {
     id: "E-major",
@@ -101,7 +90,6 @@ const TONALITY_DEFINITIONS = [
     tonicLabel: "Mi",
     label: "Mi mayor",
     signatureLabel: "4♯",
-    spelling: "sharp",
   },
   {
     id: "C#-minor",
@@ -110,7 +98,6 @@ const TONALITY_DEFINITIONS = [
     tonicLabel: "Do♯",
     label: "Do♯ menor",
     signatureLabel: "4♯",
-    spelling: "sharp",
   },
   {
     id: "B-major",
@@ -119,7 +106,6 @@ const TONALITY_DEFINITIONS = [
     tonicLabel: "Si",
     label: "Si mayor",
     signatureLabel: "5♯",
-    spelling: "sharp",
   },
   {
     id: "G#-minor",
@@ -128,7 +114,6 @@ const TONALITY_DEFINITIONS = [
     tonicLabel: "Sol♯",
     label: "Sol♯ menor",
     signatureLabel: "5♯",
-    spelling: "sharp",
   },
   {
     id: "F#-major",
@@ -137,7 +122,6 @@ const TONALITY_DEFINITIONS = [
     tonicLabel: "Fa♯",
     label: "Fa♯ / Sol♭ mayor",
     signatureLabel: "6♯ / 6♭",
-    spelling: "sharp",
   },
   {
     id: "D#-minor",
@@ -146,7 +130,6 @@ const TONALITY_DEFINITIONS = [
     tonicLabel: "Re♯",
     label: "Re♯ / Mi♭ menor",
     signatureLabel: "6♯ / 6♭",
-    spelling: "sharp",
   },
   {
     id: "Db-major",
@@ -155,7 +138,6 @@ const TONALITY_DEFINITIONS = [
     tonicLabel: "Re♭",
     label: "Re♭ mayor",
     signatureLabel: "5♭",
-    spelling: "flat",
   },
   {
     id: "Bb-minor",
@@ -164,7 +146,6 @@ const TONALITY_DEFINITIONS = [
     tonicLabel: "Si♭",
     label: "Si♭ menor",
     signatureLabel: "5♭",
-    spelling: "flat",
   },
   {
     id: "Ab-major",
@@ -173,7 +154,6 @@ const TONALITY_DEFINITIONS = [
     tonicLabel: "La♭",
     label: "La♭ mayor",
     signatureLabel: "4♭",
-    spelling: "flat",
   },
   {
     id: "F-minor",
@@ -182,7 +162,6 @@ const TONALITY_DEFINITIONS = [
     tonicLabel: "Fa",
     label: "Fa menor",
     signatureLabel: "4♭",
-    spelling: "flat",
   },
   {
     id: "Eb-major",
@@ -191,7 +170,6 @@ const TONALITY_DEFINITIONS = [
     tonicLabel: "Mi♭",
     label: "Mi♭ mayor",
     signatureLabel: "3♭",
-    spelling: "flat",
   },
   {
     id: "C-minor",
@@ -200,7 +178,6 @@ const TONALITY_DEFINITIONS = [
     tonicLabel: "Do",
     label: "Do menor",
     signatureLabel: "3♭",
-    spelling: "flat",
   },
   {
     id: "Bb-major",
@@ -209,7 +186,6 @@ const TONALITY_DEFINITIONS = [
     tonicLabel: "Si♭",
     label: "Si♭ mayor",
     signatureLabel: "2♭",
-    spelling: "flat",
   },
   {
     id: "G-minor",
@@ -218,7 +194,6 @@ const TONALITY_DEFINITIONS = [
     tonicLabel: "Sol",
     label: "Sol menor",
     signatureLabel: "2♭",
-    spelling: "flat",
   },
   {
     id: "F-major",
@@ -227,7 +202,6 @@ const TONALITY_DEFINITIONS = [
     tonicLabel: "Fa",
     label: "Fa mayor",
     signatureLabel: "1♭",
-    spelling: "flat",
   },
   {
     id: "D-minor",
@@ -236,7 +210,6 @@ const TONALITY_DEFINITIONS = [
     tonicLabel: "Re",
     label: "Re menor",
     signatureLabel: "1♭",
-    spelling: "flat",
   },
 ] as const satisfies readonly EarTonality[];
 
@@ -282,45 +255,67 @@ export function getRelativeTonality(tonality: EarTonality): EarTonality {
   );
 }
 
-const SHARP_NOTE_LABELS = [
-  "Do",
-  "Do♯",
-  "Re",
-  "Re♯",
-  "Mi",
-  "Fa",
-  "Fa♯",
-  "Sol",
-  "Sol♯",
-  "La",
-  "La♯",
-  "Si",
-] as const;
+const LETTER_NAMES = ["Do", "Re", "Mi", "Fa", "Sol", "La", "Si"] as const;
+const LETTER_PITCH_CLASSES = [0, 2, 4, 5, 7, 9, 11] as const;
+const MAJOR_INTERVALS = [0, 2, 4, 5, 7, 9, 11] as const;
+const MINOR_INTERVALS = [0, 2, 3, 5, 7, 8, 10] as const;
 
-const FLAT_NOTE_LABELS = [
-  "Do",
-  "Re♭",
-  "Re",
-  "Mi♭",
-  "Mi",
-  "Fa",
-  "Sol♭",
-  "Sol",
-  "La♭",
-  "La",
-  "Si♭",
-  "Si",
-] as const;
+export interface EarScaleNote {
+  /** Clase de altura (0 = Do, 1 = Do♯/Re♭, ...). */
+  readonly pitchClass: number;
+  /** Nombre correcto dentro de la escala, con su alteración si la lleva. */
+  readonly label: string;
+  /** Grado de la escala, de 0 (tónica) a 6. */
+  readonly degree: number;
+}
 
-/** Nombre de una clase de altura según la grafía de la tonalidad. */
-export function getNoteLabelForSpelling(
-  pitchClass: number,
-  spelling: TonalitySpelling,
-): string {
-  const index = ((pitchClass % 12) + 12) % 12;
-  return spelling === "flat"
-    ? FLAT_NOTE_LABELS[index]
-    : SHARP_NOTE_LABELS[index];
+function getTonicLetter(tonicLabel: string): number {
+  const letter = LETTER_NAMES.findIndex((name) =>
+    tonicLabel.startsWith(name),
+  );
+  if (letter < 0) {
+    throw new Error(`Tónica desconocida: ${tonicLabel}`);
+  }
+  return letter;
+}
+
+function getAccidentalOffset(
+  targetPitchClass: number,
+  naturalPitchClass: number,
+): number {
+  const offset = (targetPitchClass - naturalPitchClass + 12) % 12;
+  return offset > 6 ? offset - 12 : offset;
+}
+
+/**
+ * Escala diatónica de la tonalidad: mayor o menor natural. Cada grado usa su
+ * letra correspondiente, de modo que Re mayor da Re Mi Fa♯ Sol La Si Do♯ y
+ * Fa♯ mayor da Fa♯ Sol♯ La♯ Si Do♯ Re♯ Mi♯.
+ */
+export function getEarScale(tonality: EarTonality): readonly EarScaleNote[] {
+  const tonicLetter = getTonicLetter(tonality.tonicLabel);
+  const intervals =
+    tonality.mode === "major" ? MAJOR_INTERVALS : MINOR_INTERVALS;
+
+  return intervals.map((interval, degree) => {
+    const letter = (tonicLetter + degree) % 7;
+    const pitchClass = (tonality.tonicPc + interval) % 12;
+    const accidental = getAccidentalOffset(
+      pitchClass,
+      LETTER_PITCH_CLASSES[letter],
+    );
+    const suffix =
+      accidental > 0
+        ? "♯".repeat(accidental)
+        : accidental < 0
+          ? "♭".repeat(-accidental)
+          : "";
+    return {
+      pitchClass,
+      label: `${LETTER_NAMES[letter]}${suffix}`,
+      degree,
+    };
+  });
 }
 
 /**

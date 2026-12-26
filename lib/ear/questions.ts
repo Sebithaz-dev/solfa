@@ -6,8 +6,8 @@ import {
 } from "../practice/settings";
 import type { EarMode, EarTrainingSettings } from "./settings";
 import {
+  getEarScale,
   getEarTonality,
-  getNoteLabelForSpelling,
   getTonalityReferenceMidi,
   type EarTonality,
 } from "./tonalities";
@@ -219,26 +219,7 @@ export const INTERVAL_POOL_IDS: Readonly<
   ],
 };
 
-const NATURAL_PITCH_CLASSES = new Set([0, 2, 4, 5, 7, 9, 11]);
-
 export type EarTarget = EarNoteTarget | EarInterval;
-
-export function getEarNoteTargets(
-  includeAccidentals: boolean,
-): readonly EarNoteTarget[] {
-  return includeAccidentals
-    ? EAR_NOTE_TARGETS
-    : EAR_NOTE_TARGETS.filter((target) =>
-        NATURAL_PITCH_CLASSES.has(target.pitchClass),
-      );
-}
-
-export function getEarPitchClassLabel(
-  pitchClass: number,
-  tonality: EarTonality,
-): string {
-  return getNoteLabelForSpelling(pitchClass, tonality.spelling);
-}
 
 /** Consejo breve de una nota relativo a la tónica de la tonalidad elegida. */
 export function getEarNoteTip(
@@ -256,16 +237,27 @@ export function getEarNoteTip(
   return `${label} suena ${distance} ${semitones} ${direction} de ${tonality.tonicLabel}, la referencia.`;
 }
 
-function localizeNoteTargets(
-  pool: readonly EarNoteTarget[],
-  tonality: EarTonality,
+/**
+ * Notas de la escala de la tonalidad elegida, con su grafía correcta y su
+ * consejo relativo a la tónica. El ejercicio de reconocimiento de notas se
+ * limita a estas siete notas: en Re mayor solo aparecen Re, Mi, Fa♯, Sol, La,
+ * Si y Do♯.
+ */
+export function getEarNoteTargetsForTonality(
+  tonalityId: string,
 ): readonly EarNoteTarget[] {
-  return pool.map((target) => {
-    const label = getEarPitchClassLabel(target.pitchClass, tonality);
+  const tonality = getEarTonality(tonalityId);
+  return getEarScale(tonality).map((scaleNote) => {
+    const base = EAR_NOTE_TARGETS.find(
+      (target) => target.pitchClass === scaleNote.pitchClass,
+    );
+    if (!base) {
+      throw new Error(`Nota desconocida en la escala: ${scaleNote.label}`);
+    }
     return {
-      ...target,
-      label,
-      tip: getEarNoteTip(target, tonality, label),
+      ...base,
+      label: scaleNote.label,
+      tip: getEarNoteTip(base, tonality, scaleNote.label),
     };
   });
 }
@@ -286,7 +278,7 @@ export function getEarTargets(
   settings: EarTrainingSettings,
 ): readonly EarTarget[] {
   return settings.mode === "note"
-    ? getEarNoteTargets(settings.includeAccidentals)
+    ? getEarNoteTargetsForTonality(settings.tonality)
     : getEarIntervals(settings.difficulty);
 }
 
@@ -343,11 +335,7 @@ export function createEarQuestion(
   const optionCount = OPTION_COUNTS[settings.difficulty];
 
   if (settings.mode === "note") {
-    const tonality = getEarTonality(settings.tonality);
-    const pool = localizeNoteTargets(
-      getEarNoteTargets(settings.includeAccidentals),
-      tonality,
-    );
+    const pool = getEarNoteTargetsForTonality(settings.tonality);
     const target = pool.find((item) => item.id === targetId);
     if (!target) {
       throw new Error(`Nota desconocida para el modo de oído: ${targetId}`);
