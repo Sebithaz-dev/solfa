@@ -125,10 +125,11 @@ export default function AboutPage() {
             cualquier otro.
           </Principle>
           <Principle title="Corrección que enseña">
-            Cuando fallas, ves marcada la opción correcta, el nombre de la nota
-            y una explicación de su posición en el pentagrama. Las alteraciones
-            ocasionales respetan el uso habitual: sostenidos y bemoles que
-            aparecen de verdad en la música.
+            Cuando fallas, ves marcada la opción o tecla correcta, el nombre de
+            la nota y una explicación de su posición en el pentagrama. Las
+            alteraciones ocasionales respetan el uso habitual: sostenidos y
+            bemoles que aparecen de verdad en la música, y el teclado fijo de
+            Do a Si acepta enarmónicos como Fa♯ y Sol♭.
           </Principle>
           <Principle title="Funciona sin conexión">
             SolFa es una aplicación web instalable. Tras la primera visita,
@@ -197,6 +198,7 @@ export default function AboutPage() {
             {[
               "Notación musical con VexFlow y fuentes autohospedadas.",
               "Práctica libre configurable con selección equilibrada de notas.",
+              "Respuesta con opciones de nota o con un teclado de piano fijo de Do a Si.",
               "Ocho niveles de diez preguntas con aprobación en ocho aciertos.",
               "Repaso adaptativo que prioriza las notas y posiciones falladas.",
               "Corrección inmediata con explicación de cada posición.",

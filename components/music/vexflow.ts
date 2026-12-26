@@ -156,6 +156,16 @@ function createNote(
   return note;
 }
 
+/** Dibuja pentagrama y clave sin nota para la selección visual de clave. */
+export function drawClefDiagram(
+  vexflow: VexFlowModule,
+  target: HTMLDivElement,
+  clef: ClefId,
+): void {
+  const context = prepareSvg(vexflow, target);
+  drawStave(vexflow, context, clef, true);
+}
+
 /** Dibuja una única nota en el pentagrama, con la misma escena que StaffNote. */
 export function drawStaffNote(
   vexflow: VexFlowModule,

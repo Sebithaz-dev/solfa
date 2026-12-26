@@ -110,7 +110,10 @@ describe("persistencia local versionada", () => {
     const state = parsePersistedState(JSON.stringify(stored));
     expect(state.preferences.theme).toBe("dark");
     expect(state.preferences.lastClef).toBe("bass");
-    expect(state.preferences.freePractice).toEqual(stored.preferences.freePractice);
+    expect(state.preferences.freePractice).toEqual({
+      ...stored.preferences.freePractice,
+      answerMethod: "choices",
+    });
     expect(state.progress.levels.bass["2"]).toEqual({
       attempts: 3,
       bestCorrect: 10,
@@ -142,6 +145,7 @@ describe("persistencia local versionada", () => {
           includeAccidentals: false,
           minPosition: -2,
           maxPosition: 10,
+          answerMethod: "choices",
         },
       },
       progress: {
@@ -174,7 +178,7 @@ describe("persistencia local versionada", () => {
     expect(roundTrip).toEqual(state);
   });
 
-  it("conserva el estado actual de solfa:v1 sin review y con datos antiguos", () => {
+  it("conserva el estado actual de solfa:v1 sin review, sin answerMethod y con datos antiguos", () => {
     const legacy = {
       version: 1,
       preferences: {
@@ -199,11 +203,47 @@ describe("persistencia local versionada", () => {
     };
     const state = parsePersistedState(JSON.stringify(legacy));
     expect(state.stats.totalAnswered).toBe(4);
+    expect(state.preferences.freePractice.answerMethod).toBe("choices");
     expect(state.review).toEqual({
       treble: {},
       alto: {},
       tenor: {},
       bass: {},
     });
+  });
+
+  it("conserva el método de teclado y su rango sin recortarlo a una octava", () => {
+    const state = parsePersistedState(
+      JSON.stringify({
+        version: 1,
+        preferences: {
+          theme: "light",
+          lastClef: "treble",
+          freePractice: {
+            instrument: "violin",
+            difficulty: "normal",
+            includeLedgerLines: true,
+            includeAccidentals: true,
+            minPosition: -4,
+            maxPosition: 12,
+            answerMethod: "keyboard",
+          },
+        },
+      }),
+    );
+    expect(state.preferences.freePractice.answerMethod).toBe("keyboard");
+    expect(state.preferences.freePractice.minPosition).toBe(-4);
+    expect(state.preferences.freePractice.maxPosition).toBe(12);
+    expect(state.preferences.freePractice.includeAccidentals).toBe(true);
+  });
+
+  it("descarta un método de respuesta desconocido y vuelve a opciones", () => {
+    const state = parsePersistedState(
+      JSON.stringify({
+        version: 1,
+        preferences: { freePractice: { answerMethod: "guitarra" } },
+      }),
+    );
+    expect(state.preferences.freePractice.answerMethod).toBe("choices");
   });
 });

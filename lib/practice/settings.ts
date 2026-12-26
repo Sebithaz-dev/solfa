@@ -8,6 +8,7 @@ import {
 
 export type Difficulty = "easy" | "normal" | "expert";
 export type InstrumentId = "none" | "violin" | "viola" | "cello";
+export type AnswerMethod = "choices" | "keyboard";
 
 export interface FreePracticeSettings {
   readonly instrument: InstrumentId;
@@ -16,6 +17,7 @@ export interface FreePracticeSettings {
   readonly includeLedgerLines: boolean;
   readonly includeAccidentals: boolean;
   readonly difficulty: Difficulty;
+  readonly answerMethod: AnswerMethod;
 }
 
 export const DEFAULT_FREE_PRACTICE_SETTINGS: FreePracticeSettings = {
@@ -25,7 +27,29 @@ export const DEFAULT_FREE_PRACTICE_SETTINGS: FreePracticeSettings = {
   includeLedgerLines: false,
   includeAccidentals: false,
   difficulty: "normal",
+  answerMethod: "choices",
 };
+
+export const ANSWER_METHOD_OPTIONS: readonly {
+  value: AnswerMethod;
+  label: string;
+  hint: string;
+}[] = [
+  {
+    value: "choices",
+    label: "Nombres de notas",
+    hint: "Elige entre varias opciones de respuesta, como hasta ahora.",
+  },
+  {
+    value: "keyboard",
+    label: "Teclado de piano",
+    hint: "Pulsa una tecla del teclado fijo de Do a Si, sin nombres visibles, para responder.",
+  },
+];
+
+export function isAnswerMethod(value: unknown): value is AnswerMethod {
+  return value === "choices" || value === "keyboard";
+}
 
 export const DIFFICULTY_OPTIONS: readonly {
   value: Difficulty;
@@ -179,6 +203,9 @@ export function normalizeFreeSettings(input: unknown): FreePracticeSettings {
   const instrument = isInstrumentId(input.instrument)
     ? input.instrument
     : DEFAULT_FREE_PRACTICE_SETTINGS.instrument;
+  const answerMethod = isAnswerMethod(input.answerMethod)
+    ? input.answerMethod
+    : DEFAULT_FREE_PRACTICE_SETTINGS.answerMethod;
 
   const lowerBound = includeLedgerLines ? STAFF_MIN_POSITION : 0;
   const upperBound = includeLedgerLines ? STAFF_MAX_POSITION : 8;
@@ -216,6 +243,7 @@ export function normalizeFreeSettings(input: unknown): FreePracticeSettings {
     includeLedgerLines,
     includeAccidentals,
     difficulty,
+    answerMethod,
   };
 }
 

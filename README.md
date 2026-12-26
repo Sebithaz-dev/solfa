@@ -19,10 +19,17 @@ navegador de tu dispositivo.
   adicionales y alteraciones se dibujan en el navegador con VexFlow y las
   fuentes musicales libres Bravura y Academico, autohospedadas en el propio
   sitio.
-- **Práctica libre configurable**: clave, rango de notas (de grave a agudo),
-  líneas adicionales, sostenidos y bemoles ocasionales y dificultad (3, 4 o 6
-  opciones). Las preguntas no tienen límite y la selección de notas evita
-  repeticiones evidentes.
+- **Práctica libre configurable paso a paso**: un asistente guía por clave,
+  método de respuesta, instrumento de referencia, rango de notas, líneas
+  adicionales, alteraciones y dificultad (3, 4 o 6 opciones). Incluye un
+  resumen editable antes de empezar. Las preguntas no tienen límite y la
+  selección de notas evita repeticiones evidentes.
+- **Dos métodos de respuesta**: opciones de nota con su nombre, o un teclado de
+  piano fijo de una octava, de Do a Si (7 teclas blancas y 5 negras), sin
+  nombres visibles. El teclado no cambia con la clave ni con el rango: siempre
+  tiene la misma disposición. Acepta enarmónicos (Fa♯/Sol♭ comparten tecla) y
+  notas de cualquier octava por su nombre, y desactiva las teclas negras cuando
+  no se incluyen alteraciones.
 - **Ocho niveles progresivos**: desde distinguir líneas y espacios hasta leer
   notas con líneas adicionales y alteraciones. Cada nivel tiene 10 preguntas y
   se aprueba con 8 aciertos. Todos los niveles están abiertos desde el

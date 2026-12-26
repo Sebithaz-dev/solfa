@@ -38,6 +38,14 @@
   --danger-strong: #7c2e22;
   --danger-soft: #f7e2dd;
   --staff: #25312a;
+  --piano-white-top: #fffefb;
+  --piano-white-bottom: #eee5d6;
+  --piano-white-border: #c7b9a4;
+  --piano-white-hover-top: #fff5ec;
+  --piano-white-hover-bottom: #f2ddcd;
+  --piano-black-top: #3b443d;
+  --piano-black-bottom: #101612;
+  --piano-black-border: #070b08;
   --solfa-shadow:
     0 1px 2px rgba(28, 38, 32, 0.04),
     0 22px 48px -30px rgba(28, 38, 32, 0.28);
@@ -160,6 +168,127 @@
     width: 100%;
     height: 100%;
   }
+
+  .piano-key {
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    transition:
+      background 150ms ease,
+      border-color 150ms ease,
+      box-shadow 150ms ease,
+      opacity 150ms ease,
+      transform 90ms ease;
+  }
+
+  .piano-key:focus-visible {
+    z-index: 20;
+    outline: 3px solid var(--accent);
+    outline-offset: -3px;
+  }
+
+  .piano-white-key {
+    border: 1px solid var(--piano-white-border);
+    background: linear-gradient(
+      180deg,
+      var(--piano-white-top) 0%,
+      var(--piano-white-bottom) 100%
+    );
+    box-shadow:
+      inset 0 -5px 0 rgba(74, 58, 38, 0.12),
+      0 2px 4px rgba(25, 20, 12, 0.12);
+  }
+
+  .piano-white-key:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: linear-gradient(
+      180deg,
+      var(--piano-white-hover-top) 0%,
+      var(--piano-white-hover-bottom) 100%
+    );
+  }
+
+  .piano-white-key:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: inset 0 -2px 0 rgba(74, 58, 38, 0.15);
+  }
+
+  .piano-white-key[data-state="correct"] {
+    border-color: var(--success);
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--success-soft) 82%, white) 0%,
+      var(--success-soft) 100%
+    );
+    box-shadow:
+      inset 0 -5px 0 color-mix(in srgb, var(--success) 34%, transparent),
+      0 0 0 2px color-mix(in srgb, var(--success) 22%, transparent);
+  }
+
+  .piano-white-key[data-state="incorrect"] {
+    border-color: var(--danger);
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--danger-soft) 82%, white) 0%,
+      var(--danger-soft) 100%
+    );
+    box-shadow:
+      inset 0 -5px 0 color-mix(in srgb, var(--danger) 34%, transparent),
+      0 0 0 2px color-mix(in srgb, var(--danger) 22%, transparent);
+  }
+
+  .piano-white-key[data-state="dimmed"] {
+    opacity: 0.5;
+  }
+
+  .piano-black-key {
+    transform: translateX(-50%);
+    border: 1px solid var(--piano-black-border);
+    background: linear-gradient(
+      180deg,
+      var(--piano-black-top) 0%,
+      var(--piano-black-bottom) 100%
+    );
+    box-shadow:
+      inset 0 -3px 0 rgba(255, 255, 255, 0.08),
+      0 3px 5px rgba(0, 0, 0, 0.35);
+  }
+
+  .piano-black-key:hover:not(:disabled) {
+    background: linear-gradient(180deg, #4e5851 0%, #222b25 100%);
+  }
+
+  .piano-black-key:active:not(:disabled) {
+    transform: translateX(-50%) translateY(2px);
+  }
+
+  .piano-black-key:disabled[data-state="idle"] {
+    opacity: 0.32;
+  }
+
+  .piano-black-key[data-state="correct"] {
+    border-color: color-mix(in srgb, var(--success) 84%, white);
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--success) 88%, white) 0%,
+      color-mix(in srgb, var(--success) 68%, black) 100%
+    );
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--success) 32%, transparent);
+  }
+
+  .piano-black-key[data-state="incorrect"] {
+    border-color: color-mix(in srgb, var(--danger) 84%, white);
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--danger) 88%, white) 0%,
+      color-mix(in srgb, var(--danger) 68%, black) 100%
+    );
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--danger) 32%, transparent);
+  }
+
+  .piano-black-key[data-state="dimmed"] {
+    opacity: 0.4;
+  }
 }
 
 @keyframes question-in {
@@ -195,6 +324,28 @@
   }
 }
 
+@keyframes wizard-in-forward {
+  from {
+    opacity: 0;
+    transform: translateX(26px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes wizard-in-back {
+  from {
+    opacity: 0;
+    transform: translateX(-26px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 .animate-question {
   animation: question-in 280ms cubic-bezier(0.22, 0.8, 0.32, 1) both;
 }
@@ -205,6 +356,14 @@
 
 .animate-fade-up {
   animation: fade-up 380ms cubic-bezier(0.22, 0.8, 0.32, 1) both;
+}
+
+.animate-wizard-forward {
+  animation: wizard-in-forward 250ms cubic-bezier(0.22, 0.8, 0.32, 1) both;
+}
+
+.animate-wizard-back {
+  animation: wizard-in-back 250ms cubic-bezier(0.22, 0.8, 0.32, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

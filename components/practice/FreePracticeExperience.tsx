@@ -62,9 +62,8 @@ export function FreePracticeExperience() {
             Prepara tu sesión
           </h1>
           <p className="mt-4 text-base leading-relaxed text-muted sm:text-lg">
-            Ajusta la clave y el tipo de notas que quieres leer. La sesión se
-            adapta a tus preferencias y puedes repetirla tantas veces como
-            quieras.
+            Un ajuste por pantalla. Elige cómo leer y cómo responder; tus
+            preferencias quedan guardadas en este dispositivo.
           </p>
         </header>
 
@@ -82,7 +81,11 @@ export function FreePracticeExperience() {
   const high = formatPitchWithScientific(
     getPitchAtPosition(clef, settings.maxPosition),
   );
-  const description = `${low} a ${high} · ${OPTION_COUNTS[settings.difficulty]} opciones · ${
+  const methodSummary =
+    settings.answerMethod === "keyboard"
+      ? "Teclado de piano"
+      : `Nombres de notas · ${OPTION_COUNTS[settings.difficulty]} opciones`;
+  const description = `${methodSummary} · ${low} a ${high} · ${
     settings.includeAccidentals ? "con" : "sin"
   } alteraciones`;
 
@@ -95,6 +98,7 @@ export function FreePracticeExperience() {
       description={description}
       exitLabel="Ajustes"
       summaryMode="free"
+      answerMethod={settings.answerMethod}
       onExit={handleExit}
       onRepeat={() =>
         setActive((current) =>

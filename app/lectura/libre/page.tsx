@@ -5,7 +5,7 @@ import { ArrowLeftIcon } from "@/components/ui/Icons";
 export const metadata = {
   title: "Práctica libre",
   description:
-    "Configura tu sesión de lectura musical: clave, rango de notas, líneas adicionales, alteraciones y dificultad.",
+    "Configura tu sesión de lectura musical paso a paso: clave, método de respuesta con opciones o teclado de piano, rango de notas, alteraciones y dificultad.",
 };
 
 export default function FreePracticePage() {

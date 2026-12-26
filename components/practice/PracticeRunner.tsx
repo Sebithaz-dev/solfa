@@ -23,8 +23,10 @@ import {
 import type { Exercise, SessionStats } from "@/lib/exercises/types";
 import { CLEFS } from "@/lib/music/clefs";
 import { StaffNote } from "@/components/music/StaffNote";
+import type { AnswerMethod } from "@/lib/practice/settings";
 import { AnswerOptions } from "./AnswerOptions";
 import { FeedbackBanner } from "./FeedbackBanner";
+import { PianoKeyboard } from "./PianoKeyboard";
 import { SessionStatsGrid } from "./SessionStatsGrid";
 
 export interface PracticeRunnerProps {
@@ -34,6 +36,7 @@ export interface PracticeRunnerProps {
   description: string;
   exitLabel: string;
   summaryMode: "free" | "level" | "review";
+  answerMethod?: AnswerMethod;
   onExit: () => void;
   onRepeat: () => void;
   onAnswer: (correct: boolean, stats: SessionStats, exercise: Exercise) => void;
@@ -101,6 +104,7 @@ export function PracticeRunner({
   description,
   exitLabel,
   summaryMode,
+  answerMethod = "choices",
   onExit,
   onRepeat,
   onAnswer,
@@ -111,6 +115,9 @@ export function PracticeRunner({
   const [session, setSession] = useState<SessionState>(() =>
     createSession(config, Math.random),
   );
+
+  const keyboardIncludesAccidentals =
+    config.rule.kind === "note-name" && config.rule.includeAccidentals;
 
   const handleSelect = (answerId: string) => {
     if (session.finished || session.selectedAnswerId !== null) return;
@@ -323,12 +330,23 @@ export function PracticeRunner({
         </div>
 
         <div className="px-5 pb-5 sm:px-8 sm:pb-7">
-          <AnswerOptions
-            options={session.exercise.options}
-            selectedAnswerId={session.selectedAnswerId}
-            correctAnswerId={session.exercise.correctAnswerId}
-            onSelect={handleSelect}
-          />
+          {answerMethod === "keyboard" &&
+          session.exercise.kind === "note-name" ? (
+            <PianoKeyboard
+              includeAccidentals={keyboardIncludesAccidentals}
+              pitch={session.exercise.pitch}
+              correctAnswerId={session.exercise.correctAnswerId}
+              selectedAnswerId={session.selectedAnswerId}
+              onSelect={handleSelect}
+            />
+          ) : (
+            <AnswerOptions
+              options={session.exercise.options}
+              selectedAnswerId={session.selectedAnswerId}
+              correctAnswerId={session.exercise.correctAnswerId}
+              onSelect={handleSelect}
+            />
+          )}
 
           {feedback && (
             <FeedbackBanner

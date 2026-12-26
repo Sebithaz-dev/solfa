@@ -40,8 +40,8 @@ const CLEF_CARDS = [
 ] as const;
 
 const FREE_POINTS = [
-  "Elige clave, rango de notas y dificultad.",
-  "Activa líneas adicionales y alteraciones cuando quieras.",
+  "Configura clave, método de respuesta, instrumento, rango y dificultad paso a paso.",
+  "Responde eligiendo entre opciones de nota o tocando un teclado de piano fijo de Do a Si.",
   "Preguntas ilimitadas, con corrección y explicación al instante.",
 ];
 

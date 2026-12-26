@@ -4,13 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import type { Accidental, ClefId } from "@/lib/music/types";
 import { SCORE_HEIGHT, SCORE_WIDTH } from "./scoreLayout";
 import {
+  drawClefDiagram,
   drawHeroScore,
   drawStaffNote,
   loadVexFlow,
 } from "./vexflow";
 
 interface VexFlowDiagramProps {
-  variant: "staff-note" | "hero";
+  variant: "staff-note" | "hero" | "clef";
   clef?: ClefId;
   position?: number;
   accidental?: Accidental;
@@ -49,6 +50,8 @@ export function VexFlowDiagram({
         if (cancelled) return;
         if (variant === "hero") {
           drawHeroScore(vexflow, target);
+        } else if (variant === "clef") {
+          drawClefDiagram(vexflow, target, clef);
         } else {
           drawStaffNote(vexflow, target, {
             clef,

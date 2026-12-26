@@ -440,4 +440,55 @@ describe("configuración de práctica libre", () => {
     expect(getInstrumentSuggestion("cello", "tenor")).not.toBeNull();
     expect(getInstrumentSuggestion("none", "treble")).toBeNull();
   });
+
+  it("usa opciones de nota por defecto y sanea el método de respuesta", () => {
+    expect(DEFAULT_FREE_PRACTICE_SETTINGS.answerMethod).toBe("choices");
+    const legacy = normalizeFreeSettings({
+      instrument: "violin",
+      difficulty: "expert",
+      includeLedgerLines: true,
+      includeAccidentals: true,
+      minPosition: -2,
+      maxPosition: 10,
+    });
+    expect(legacy.answerMethod).toBe("choices");
+    expect(legacy.minPosition).toBe(-2);
+    expect(legacy.maxPosition).toBe(10);
+
+    expect(
+      normalizeFreeSettings({ answerMethod: "guitarra" }).answerMethod,
+    ).toBe("choices");
+  });
+
+  it("conserva el rango elegido en modo teclado sin recortarlo a una octava", () => {
+    const insideStaff = normalizeFreeSettings({
+      ...DEFAULT_FREE_PRACTICE_SETTINGS,
+      answerMethod: "keyboard",
+      includeLedgerLines: false,
+      minPosition: 2,
+      maxPosition: 8,
+    });
+    expect(insideStaff.minPosition).toBe(2);
+    expect(insideStaff.maxPosition).toBe(8);
+
+    const withLedger = normalizeFreeSettings({
+      ...DEFAULT_FREE_PRACTICE_SETTINGS,
+      answerMethod: "keyboard",
+      includeLedgerLines: true,
+      minPosition: -4,
+      maxPosition: 12,
+    });
+    expect(withLedger.minPosition).toBe(-4);
+    expect(withLedger.maxPosition).toBe(12);
+    expect(buildFreePracticeRule(withLedger).positions).toEqual([
+      -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12,
+    ]);
+
+    const defaultRange = normalizeFreeSettings({
+      ...DEFAULT_FREE_PRACTICE_SETTINGS,
+      answerMethod: "keyboard",
+    });
+    expect(defaultRange.minPosition).toBe(0);
+    expect(defaultRange.maxPosition).toBe(8);
+  });
 });
