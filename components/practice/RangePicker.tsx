@@ -80,17 +80,6 @@ export function RangePicker({ clef, settings, onChange }: RangePickerProps) {
 
   return (
     <div>
-      {settings.answerMethod === "keyboard" && (
-        <p className="mb-4 rounded-2xl border border-line bg-bg/40 px-4 py-3 text-xs leading-relaxed text-muted sm:text-sm">
-          <span className="font-semibold text-ink">
-            Teclado fijo de Do a Si.
-          </span>{" "}
-          Siempre verás la misma octava, sin nombres de notas. Elige aquí qué
-          notas aparecerán en el pentagrama; si están en otra octava,
-          responderás pulsando la tecla con su mismo nombre.
-        </p>
-      )}
-
       <div
         role="group"
         aria-label="Rangos predefinidos"

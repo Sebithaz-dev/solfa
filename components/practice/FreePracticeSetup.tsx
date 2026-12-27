@@ -75,7 +75,6 @@ function compactPitchAt(clef: ClefId, position: number): string {
 
 function getStepCopy(
   step: StepId,
-  settings: FreePracticeSettings,
 ): { title: string; description: string } {
   switch (step) {
     case "clef":
@@ -87,8 +86,7 @@ function getStepCopy(
     case "method":
       return {
         title: "¿Cómo quieres responder?",
-        description:
-          "Elige entre varias opciones de nota o toca una tecla del teclado fijo de Do a Si, sin nombres visibles.",
+        description: "Elige cómo prefieres responder cada pregunta.",
       };
     case "instrument":
       return {
@@ -100,17 +98,13 @@ function getStepCopy(
       return {
         title: "¿Qué notas quieres practicar?",
         description:
-          settings.answerMethod === "keyboard"
-            ? "Elige un rango predefinido o ajústalo a tu gusto. El teclado de respuesta siempre será la misma octava fija de Do a Si."
-            : "Elige un rango predefinido o ajústalo a tu gusto. Las notas se adaptan a la clave seleccionada.",
+          "Elige un rango predefinido o ajústalo a tu gusto. Las notas se adaptan a la clave seleccionada.",
       };
     case "accidentals":
       return {
         title: "¿Quieres incluir alteraciones?",
         description:
-          settings.answerMethod === "keyboard"
-            ? "Con sostenidos y bemoles se activarán también las teclas negras del teclado."
-            : "Los sostenidos (♯) y bemoles (♭) suben o bajan medio tono una nota natural.",
+          "Los sostenidos (♯) y bemoles (♭) suben o bajan medio tono una nota natural.",
       };
     case "difficulty":
       return {
@@ -187,7 +181,7 @@ function FreePracticeWizard({ onStart }: FreePracticeSetupProps) {
   const isSummary = currentStep === "summary";
   const progressPercent =
     ((currentIndex + 1) / visibleSteps.length) * 100;
-  const copy = getStepCopy(currentStep, settings);
+  const copy = getStepCopy(currentStep);
   const instrumentInfo =
     INSTRUMENT_OPTIONS.find(
       (option) => option.value === settings.instrument,
@@ -283,19 +277,6 @@ function FreePracticeWizard({ onStart }: FreePracticeSetupProps) {
                   </SetupOptionCard>
                 );
               })}
-            </div>
-
-            <div className="mt-4 rounded-2xl border border-line bg-bg/40 p-4">
-              <p className="text-sm font-semibold text-ink">
-                {settings.answerMethod === "keyboard"
-                  ? "Teclado fijo de Do a Si, sin nombres"
-                  : "Opciones de nota, como hasta ahora"}
-              </p>
-              <p className="mt-1 text-xs leading-relaxed text-muted sm:text-sm">
-                {settings.answerMethod === "keyboard"
-                  ? "Verás siempre las mismas 12 teclas (7 blancas y 5 negras), de Do a Si. Responderás pulsando la tecla con el nombre de la nota, aunque aparezca en otra octava. Con alteraciones se aceptan enarmónicos como Fa♯ y Sol♭."
-                  : "Elegirás la nota correcta entre varias opciones. La dificultad decide si hay 3, 4 o 6 opciones por pregunta."}
-              </p>
             </div>
           </div>
         );
@@ -506,7 +487,7 @@ function FreePracticeWizard({ onStart }: FreePracticeSetupProps) {
             label: "Respuesta",
             value:
               settings.answerMethod === "keyboard"
-                ? "Teclado de piano · Do a Si fijo"
+                ? "Teclado de piano"
                 : "Nombres de notas",
           },
           {
@@ -560,7 +541,7 @@ function FreePracticeWizard({ onStart }: FreePracticeSetupProps) {
                   </p>
                   <p className="mt-1.5 text-sm leading-relaxed text-muted">
                     {settings.answerMethod === "keyboard"
-                      ? "Responderás tocando una tecla del teclado fijo de Do a Si."
+                      ? "Responderás con el teclado de piano."
                       : "Responderás eligiendo entre opciones de nota."}{" "}
                     {settings.includeAccidentals
                       ? "Incluye alteraciones."
