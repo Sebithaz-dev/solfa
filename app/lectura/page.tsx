@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { ProgressSummary } from "@/components/practice/ProgressSummary";
 import { ReviewSummaryCard } from "@/components/practice/ReviewSummaryCard";
-import { buttonClassName } from "@/components/ui/Button";
+import {
+  HeroStaffBackdrop,
+  LevelsIllustration,
+  PracticeIllustration,
+} from "@/components/practice/LecturaIllustrations";
 import {
   ArrowRightIcon,
-  BookIcon,
   HeadphonesIcon,
-  SlidersIcon,
 } from "@/components/ui/Icons";
 
 export const metadata = {
@@ -15,129 +17,121 @@ export const metadata = {
     "Elige entre práctica libre, ocho niveles progresivos y repaso adaptativo para entrenar tu lectura musical. También puedes entrenar el oído con notas e intervalos.",
 };
 
+const READING_PATHS = [
+  {
+    href: "/lectura/libre",
+    title: "Práctica libre",
+    description:
+      "Clave, rango, alteraciones y dificultad a tu medida. Sin límite de preguntas.",
+    Illustration: PracticeIllustration,
+  },
+  {
+    href: "/lectura/niveles",
+    title: "Niveles progresivos",
+    description:
+      "Ocho etapas con explicación breve. Diez preguntas por nivel y ocho para aprobar.",
+    Illustration: LevelsIllustration,
+  },
+] as const;
+
 export default function LecturaPage() {
   return (
-    <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
-      <header className="max-w-2xl animate-fade-up">
-        <p className="eyebrow">Lectura musical</p>
-        <h1 className="mt-2 font-display text-4xl font-semibold leading-[1.05] tracking-[-0.03em] text-ink sm:text-5xl">
-          ¿Cómo quieres practicar hoy?
-        </h1>
-        <p className="mt-4 text-base leading-relaxed text-muted sm:text-lg">
-          Tres caminos con el mismo objetivo: reconocer notas con rapidez y
-          seguridad. Puedes alternarlos libremente; tu avance y tus fallos
-          quedan guardados en este dispositivo.
-        </p>
-      </header>
-
-      <div className="mt-8">
-        <ProgressSummary />
-      </div>
-
-      <div className="mt-5 grid gap-5 lg:grid-cols-2">
-        <article className="card flex flex-col p-6 sm:p-8">
-          <div className="flex items-start justify-between gap-4">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-soft text-accent-strong">
-              <SlidersIcon className="h-6 w-6" />
-            </span>
-            <span className="rounded-full border border-line bg-bg/60 px-2.5 py-1 text-[11px] font-medium text-muted">
-              Sin límite de preguntas
-            </span>
-          </div>
-          <h2 className="mt-5 font-display text-2xl font-semibold tracking-[-0.015em] text-ink sm:text-3xl">
-            Práctica libre
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted sm:text-base">
-            Configura la sesión a tu medida: clave, rango de notas, líneas
-            adicionales, sostenidos y bemoles, y número de opciones. Recibe
-            corrección inmediata y termina cuando quieras.
+    <>
+      <section className="hero-glow relative overflow-hidden">
+        <HeroStaffBackdrop className="pointer-events-none absolute inset-0 h-full w-full" />
+        <div className="relative mx-auto max-w-4xl animate-fade-up px-5 pb-12 pt-16 text-center sm:px-8 sm:pb-16 sm:pt-24">
+          <p className="inline-flex items-center justify-center gap-3 text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-accent-strong">
+            <span className="h-px w-6 bg-accent/60" aria-hidden="true" />
+            Lectura musical
+            <span className="h-px w-6 bg-accent/60" aria-hidden="true" />
           </p>
-          <div className="mt-7 flex flex-1 items-end">
-            <Link
-              href="/lectura/libre"
-              className={buttonClassName({ size: "lg", className: "w-full sm:w-auto" })}
-            >
-              Configurar práctica libre
-              <ArrowRightIcon className="h-4 w-4" />
-            </Link>
-          </div>
-        </article>
 
-        <article className="card flex flex-col p-6 sm:p-8">
-          <div className="flex items-start justify-between gap-4">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-soft text-accent-strong">
-              <BookIcon className="h-6 w-6" />
-            </span>
-            <span className="rounded-full border border-line bg-bg/60 px-2.5 py-1 text-[11px] font-medium text-muted">
-              10 preguntas · 8 para aprobar
-            </span>
-          </div>
-          <h2 className="mt-5 font-display text-2xl font-semibold tracking-[-0.015em] text-ink sm:text-3xl">
-            Niveles progresivos
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted sm:text-base">
-            Ocho niveles con explicaciones breves: desde distinguir líneas y
-            espacios hasta leer notas con alteraciones y líneas adicionales.
-            Todos están abiertos para que empieces donde necesites.
+          <h1 className="mt-6 text-balance font-display text-[2.6rem] font-semibold leading-[1] tracking-[-0.04em] text-ink sm:text-5xl lg:text-6xl">
+            De una nota a{" "}
+            <span className="text-accent-strong">leer con soltura.</span>
+          </h1>
+
+          <p className="mx-auto mt-5 max-w-xl text-balance text-base leading-relaxed text-muted sm:text-lg">
+            Practica libremente, avanza por niveles o repasa tus fallos. Tú
+            decides el ritmo y tu progreso se queda en este dispositivo.
           </p>
-          <div className="mt-7 flex flex-1 items-end">
-            <Link
-              href="/lectura/niveles"
-              className={buttonClassName({
-                variant: "secondary",
-                size: "lg",
-                className: "w-full sm:w-auto",
-              })}
-            >
-              Ver los ocho niveles
-              <ArrowRightIcon className="h-4 w-4" />
-            </Link>
-          </div>
-        </article>
-      </div>
-
-      <div className="mt-5">
-        <ReviewSummaryCard />
-      </div>
-
-      <section className="card mt-5 flex flex-col items-start justify-between gap-5 p-6 sm:flex-row sm:items-center sm:p-8">
-        <div className="flex items-start gap-4">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-accent-strong">
-            <HeadphonesIcon className="h-6 w-6" />
-          </span>
-          <div>
-            <p className="eyebrow">Entrenamiento auditivo</p>
-            <h2 className="mt-1 font-display text-2xl font-semibold tracking-[-0.015em] text-ink">
-              ¿Y si practicas escuchando?
-            </h2>
-            <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
-              Reconoce notas e intervalos al oído con audio sintetizado en tu
-              navegador y corrección inmediata. Tu historial de oído se guarda
-              aparte del de lectura.
-            </p>
-          </div>
         </div>
-        <Link
-          href="/oido"
-          className={buttonClassName({
-            variant: "secondary",
-            size: "lg",
-            className: "w-full shrink-0 sm:w-auto",
-          })}
-        >
-          Ir al entrenamiento auditivo
-          <ArrowRightIcon className="h-4 w-4" />
-        </Link>
       </section>
 
-      <aside className="mt-8 rounded-2xl border border-line bg-surface/50 px-5 py-4 text-sm leading-relaxed text-muted">
-        <strong className="font-semibold text-ink">Cómo se guarda el avance:</strong>{" "}
-        los niveles aprobados, las estadísticas y los fallos pendientes de
-        repaso se almacenan por clave en el navegador de este dispositivo. El
-        entrenamiento auditivo guarda su propio historial. Puedes reiniciar el
-        progreso cuando quieras desde el panel superior sin perder tus
-        preferencias.
-      </aside>
-    </div>
+      <section className="mx-auto max-w-5xl px-5 pb-16 sm:px-8 sm:pb-20">
+        <div className="flex items-end justify-between gap-4 border-b border-line/70 pb-4">
+          <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-ink sm:text-3xl">
+            Elige por dónde empezar
+          </h2>
+          <span className="hidden text-sm text-muted sm:inline">
+            Tres formas de practicar
+          </span>
+        </div>
+
+        <div className="mt-7 grid gap-5 md:grid-cols-3">
+          {READING_PATHS.map((item, index) => {
+            const Illustration = item.Illustration;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="group relative flex h-full flex-col overflow-hidden rounded-[1.8rem] border border-line/75 bg-surface/80 p-4 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-accent/35 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-bg sm:p-5"
+              >
+                <span className="relative block overflow-hidden rounded-[1.35rem] border border-line/60 bg-bg/50">
+                  <Illustration className="h-40 w-full transition-transform duration-500 ease-out group-hover:scale-[1.035] sm:h-44" />
+                  <span
+                    className="absolute left-4 top-4 inline-flex h-7 min-w-7 items-center justify-center rounded-full border border-line/70 bg-surface/85 px-2.5 font-display text-xs font-semibold tabular-nums text-muted backdrop-blur-sm"
+                    aria-hidden="true"
+                  >
+                    0{index + 1}
+                  </span>
+                </span>
+
+                <span className="flex flex-1 flex-col px-1 pb-1 pt-5 sm:px-2">
+                  <span className="block font-display text-2xl font-semibold tracking-[-0.015em] text-ink transition-colors duration-200 group-hover:text-accent-strong">
+                    {item.title}
+                  </span>
+                  <span className="mt-2 block text-sm leading-relaxed text-muted">
+                    {item.description}
+                  </span>
+                  <span className="mt-auto flex justify-end pt-5">
+                    <span
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line/80 text-muted transition-all duration-200 group-hover:border-accent group-hover:bg-accent-soft group-hover:text-accent-strong"
+                      aria-hidden="true"
+                    >
+                      <ArrowRightIcon className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+                    </span>
+                  </span>
+                </span>
+              </Link>
+            );
+          })}
+
+          <ReviewSummaryCard />
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-5xl px-5 pb-16 sm:px-8 sm:pb-24">
+        <ProgressSummary />
+
+        <div className="mt-6 flex flex-col items-center justify-between gap-4 rounded-[1.75rem] border border-line/70 bg-surface/55 px-6 py-5 text-center sm:flex-row sm:text-left">
+          <div className="flex items-center gap-3">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-accent-strong">
+              <HeadphonesIcon className="h-5 w-5" />
+            </span>
+            <p className="text-sm text-muted">
+              ¿También quieres practicar de oído?
+            </p>
+          </div>
+          <Link
+            href="/oido"
+            className="group inline-flex items-center gap-2 rounded-full text-sm font-semibold text-accent-strong transition-colors hover:text-accent-solid focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-bg"
+          >
+            Ir a entrenamiento auditivo
+            <ArrowRightIcon className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+          </Link>
+        </div>
+      </section>
+    </>
   );
 }
