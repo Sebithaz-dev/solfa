@@ -76,9 +76,9 @@ export function PianoKeyboard({
         <span className="text-xs text-muted">Do a Si · sin nombres</span>
       </div>
 
-      <div className="mt-2.5 rounded-[1.65rem] border border-line bg-surface-2/75 p-2 shadow-[inset_0_2px_7px_rgba(28,38,32,0.12)] sm:p-2.5">
-        <div className="relative h-40 overflow-hidden rounded-[1.1rem] sm:h-48">
-          <div className="flex h-full gap-[3px]">
+      <div className="mt-3 rounded-2xl border border-line bg-surface-2/45 p-1.5 sm:p-2">
+        <div className="relative h-36 overflow-hidden rounded-xl sm:h-44">
+          <div className="flex h-full gap-[2px]">
             {model.whiteKeys.map((key) => {
               const state = resolveKeyState(
                 key.midi,
@@ -94,7 +94,7 @@ export function PianoKeyboard({
                   data-state={state}
                   aria-label={`Tecla blanca ${key.index + 1} de ${model.whiteKeys.length}`}
                   onClick={() => pressKey(key.midi)}
-                  className="piano-key piano-white-key min-w-0 flex-1 rounded-b-lg"
+                  className="piano-key piano-white-key min-w-0 flex-1 rounded-b-md"
                 />
               );
             })}
@@ -108,7 +108,7 @@ export function PianoKeyboard({
               selectedMidi,
             );
             const unavailable = !includeAccidentals;
-            const width = (100 / model.whiteKeys.length) * 0.62;
+            const width = (100 / model.whiteKeys.length) * 0.6;
             return (
               <button
                 key={key.id}
@@ -117,7 +117,7 @@ export function PianoKeyboard({
                 data-state={state}
                 aria-label={`Tecla negra ${key.index + 1} de ${model.blackKeys.length}, entre las teclas blancas ${key.afterWhiteIndex + 1} y ${key.afterWhiteIndex + 2}`}
                 onClick={() => pressKey(key.midi)}
-                className="piano-key piano-black-key absolute top-0 z-10 h-[62%] rounded-b-md"
+                className="piano-key piano-black-key absolute top-0 z-10 h-[60%] rounded-b-[0.35rem]"
                 style={{
                   left: `${((key.afterWhiteIndex + 1) / model.whiteKeys.length) * 100}%`,
                   width: `${width}%`,

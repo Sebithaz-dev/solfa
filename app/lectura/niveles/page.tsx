@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LevelsExplorer } from "@/components/practice/LevelsExplorer";
+import { LevelsNotice } from "@/components/practice/LevelsNotice";
 import { ArrowLeftIcon } from "@/components/ui/Icons";
 
 export const metadata = {
@@ -34,6 +35,8 @@ export default function LevelsPage() {
       <div className="mt-8">
         <LevelsExplorer />
       </div>
+
+      <LevelsNotice />
     </div>
   );
 }
