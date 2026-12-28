@@ -9,10 +9,10 @@ const SHORTCUT_ICON = {
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "SolFa · Lectura y oído musical",
+    name: "SolFa · Lectura, oído y ritmo musical",
     short_name: "SolFa",
     description:
-      "Practica lectura musical y entrena el oído con claves de Sol, Do y Fa, niveles progresivos, repaso adaptativo y audio local, sin cuentas ni anuncios.",
+      "Practica lectura musical, entrena el oído y trabaja el ritmo con figuras, compases y metrónomo local. Niveles progresivos, repaso adaptativo y audio local, sin cuentas ni anuncios.",
     lang: "es",
     dir: "ltr",
     start_url: "/",
@@ -61,6 +61,13 @@ export default function manifest(): MetadataRoute.Manifest {
         short_name: "Repaso",
         description: "Repasa las notas y posiciones que has fallado.",
         url: "/lectura/repaso",
+        icons: [SHORTCUT_ICON],
+      },
+      {
+        name: "Modo ritmo",
+        short_name: "Ritmo",
+        description: "Figuras, compases y lectura a tempo con metrónomo.",
+        url: "/ritmo",
         icons: [SHORTCUT_ICON],
       },
       {

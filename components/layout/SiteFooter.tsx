@@ -14,7 +14,7 @@ export function SiteFooter() {
               SolFa
             </p>
             <p className="mt-1.5 text-sm text-muted">
-              Lectura y oído musical libres para la comunidad.
+              Lectura, oído y ritmo musical libres para la comunidad.
             </p>
           </div>
         </div>
@@ -32,6 +32,9 @@ export function SiteFooter() {
               className="transition-colors hover:text-ink"
             >
               Lectura musical
+            </Link>
+            <Link href="/ritmo" className="transition-colors hover:text-ink">
+              Modo ritmo
             </Link>
             <Link href="/oido" className="transition-colors hover:text-ink">
               Entrenamiento auditivo

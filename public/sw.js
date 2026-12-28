@@ -34,6 +34,7 @@ const APP_ROUTES = [
   "/lectura/niveles/7",
   "/lectura/niveles/8",
   "/lectura/repaso",
+  "/ritmo",
   "/oido",
 ];
 

@@ -16,6 +16,21 @@ import {
   sanitizeReviewState,
   type ReviewState,
 } from "../review/review";
+import {
+  DEFAULT_RHYTHM_SETTINGS,
+  normalizeRhythmSettings,
+  type RhythmSettings,
+} from "../rhythm/settings";
+import {
+  getRhythmLevel,
+  RHYTHM_LEVEL_IDS,
+  type RhythmLevelId,
+} from "../rhythm/levels";
+import {
+  createEmptyRhythmReviewState,
+  sanitizeRhythmReviewState,
+  type RhythmReviewEntries,
+} from "../rhythm/review";
 
 export const STORAGE_KEY = "solfa:v1";
 export const SCHEMA_VERSION = 1 as const;
@@ -27,6 +42,7 @@ export interface Preferences {
   readonly lastClef: ClefId;
   readonly freePractice: FreePracticeSettings;
   readonly earTraining: EarTrainingSettings;
+  readonly rhythm: RhythmSettings;
 }
 
 export interface LevelProgress {
@@ -41,6 +57,10 @@ export type LevelProgressMap = Record<
   Partial<Record<LevelId, LevelProgress>>
 >;
 
+export type RhythmLevelProgressMap = Partial<
+  Record<RhythmLevelId, LevelProgress>
+>;
+
 export interface StatsState {
   readonly totalAnswered: number;
   readonly totalCorrect: number;
@@ -53,12 +73,17 @@ export interface PersistedState {
   readonly preferences: Preferences;
   readonly progress: {
     readonly levels: LevelProgressMap;
+    readonly rhythmLevels: RhythmLevelProgressMap;
   };
   readonly stats: StatsState;
   /** Estadísticas del entrenamiento auditivo, separadas de la lectura. */
   readonly earStats: StatsState;
+  /** Estadísticas del modo ritmo, separadas de lectura y oído. */
+  readonly rhythmStats: StatsState;
   /** Libro de fallos por clave para el repaso adaptativo. */
   readonly review: ReviewState;
+  /** Libro de fallos de figuras, compases y patrones rítmicos. */
+  readonly rhythmReview: RhythmReviewEntries;
 }
 
 export function createEmptyLevelProgress(): LevelProgressMap {
@@ -78,9 +103,11 @@ export function createDefaultState(): PersistedState {
       lastClef: "treble",
       freePractice: { ...DEFAULT_FREE_PRACTICE_SETTINGS },
       earTraining: { ...DEFAULT_EAR_SETTINGS },
+      rhythm: { ...DEFAULT_RHYTHM_SETTINGS },
     },
     progress: {
       levels: createEmptyLevelProgress(),
+      rhythmLevels: {},
     },
     stats: {
       totalAnswered: 0,
@@ -94,7 +121,14 @@ export function createDefaultState(): PersistedState {
       totalIncorrect: 0,
       bestStreak: 0,
     },
+    rhythmStats: {
+      totalAnswered: 0,
+      totalCorrect: 0,
+      totalIncorrect: 0,
+      bestStreak: 0,
+    },
     review: createEmptyReviewState(),
+    rhythmReview: createEmptyRhythmReviewState(),
   };
 }
 
@@ -149,6 +183,36 @@ function sanitizeLevels(raw: unknown): LevelProgressMap {
         lastPlayedAt,
       };
     }
+  }
+
+  return levels;
+}
+
+function sanitizeRhythmLevels(raw: unknown): RhythmLevelProgressMap {
+  const levels: RhythmLevelProgressMap = {};
+  if (!isRecord(raw)) return levels;
+
+  for (const levelId of RHYTHM_LEVEL_IDS) {
+    const entry = raw[levelId];
+    if (!isRecord(entry)) continue;
+    const level = getRhythmLevel(levelId);
+    if (!level) continue;
+
+    const passed = entry.passed === true;
+    let attempts = nonNegativeInteger(entry.attempts);
+    if (passed && attempts === 0) attempts = 1;
+    const bestCorrect = Math.min(
+      level.questionCount,
+      nonNegativeInteger(entry.bestCorrect),
+    );
+    const lastPlayedAt =
+      typeof entry.lastPlayedAt === "number" &&
+      Number.isFinite(entry.lastPlayedAt)
+        ? entry.lastPlayedAt
+        : null;
+
+    if (attempts === 0 && bestCorrect === 0 && !passed) continue;
+    levels[levelId] = { attempts, bestCorrect, passed, lastPlayedAt };
   }
 
   return levels;
@@ -215,13 +279,17 @@ export function parsePersistedState(raw: string | null): PersistedState {
       lastClef,
       freePractice: normalizeFreeSettings(rawPreferences.freePractice),
       earTraining: normalizeEarSettings(rawPreferences.earTraining),
+      rhythm: normalizeRhythmSettings(rawPreferences.rhythm),
     },
     progress: {
       levels: sanitizeLevels(rawProgress.levels),
+      rhythmLevels: sanitizeRhythmLevels(rawProgress.rhythmLevels),
     },
     stats: sanitizeStats(rawStats),
     earStats: sanitizeStats(parsed.earStats),
+    rhythmStats: sanitizeStats(parsed.rhythmStats),
     review: sanitizeReviewState(parsed.review),
+    rhythmReview: sanitizeRhythmReviewState(parsed.rhythmReview),
   };
 }
 

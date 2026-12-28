@@ -1,15 +1,15 @@
-# SolFa · Lectura y oído musical
+# SolFa · Lectura, oído y ritmo musical
 
 SolFa es una aplicación web gratuita y de código abierto para practicar lectura
-musical en el pentagrama y entrenamiento auditivo. Está pensada para quienes
-empiezan desde cero y también para quienes ya leen música y quieren mantener el
-oído entrenado.
+musical en el pentagrama, entrenamiento auditivo y ritmo. Está pensada para
+quienes empiezan desde cero y también para quienes ya leen música y quieren
+mantener el oído y el pulso entrenados.
 
 No requiere registro, no tiene anuncios y no envía datos a ningún servidor:
 tus preferencias, tu progreso y tus estadísticas se guardan únicamente en el
-navegador de tu dispositivo. El audio del entrenamiento auditivo y los avisos
-breves de acierto o error se sintetizan en el propio navegador, sin descargar
-archivos externos.
+navegador de tu dispositivo. El audio del entrenamiento auditivo, el metrónomo
+del modo ritmo y los avisos breves de acierto o error se sintetizan en el
+propio navegador, sin descargar archivos externos.
 
 ## Características del MVP
 
@@ -53,6 +53,16 @@ archivos externos.
   explicación breve y estadísticas propias separadas de las de lectura. El
   sonido se genera con Web Audio API en el navegador, por lo que funciona sin
   conexión y sin archivos de audio externos.
+- **Modo ritmo con metrónomo local**: un apartado propio en `/ritmo` con escuela
+  de figuras y silencios (redonda, blanca, negra, corchea, semicorchea,
+  puntillos y silencios), compases de 2/4, 3/4, 4/4 y 6/8, seis niveles
+  progresivos de diez preguntas (se aprueba con ocho aciertos) y repaso
+  adaptativo ponderado por fallos. Incluye lectura a tempo con clic de entrada,
+  metrónomo sintetizado con Web Audio API y una zona táctil grande con
+  tolerancia ajustable (estricta, normal o amplia), feedback visual y sonoro,
+  y dificultad configurable. Para evitar frustración, la lectura a tempo ofrece
+  también un modo alternativo de opción múltiple sin pulsar. Las duraciones se
+  dibujan con VexFlow y el progreso rítmico se guarda por separado.
 - **Corrección educativa inmediata**: tras cada respuesta se indica si es
   correcta, cuál era la nota y qué posición ocupa en el pentagrama o qué
   intervalo sonaba. Un aviso sonoro muy breve de acierto o error, generado con
@@ -65,9 +75,10 @@ archivos externos.
   abrir desde la pantalla de inicio y practicar sin red. Los avisos de «Sin
   conexión» y de nueva versión aparecen sin recargar la página por sorpresa.
 - **Guardado local robusto**: estado versionado en `localStorage`
-  (`solfa:v1`) con saneado de datos corruptos. El progreso de niveles y el
-  libro de fallos se guardan por clave. Puedes reiniciar el progreso sin
-  perder tus preferencias.
+  (`solfa:v1`) con saneado de datos corruptos. El progreso y el libro de fallos
+  de lectura se guardan por clave; el progreso de niveles, las estadísticas y
+  el repaso rítmico se guardan aparte. Puedes reiniciar el progreso sin perder
+  tus preferencias.
 - **Tema claro, oscuro o del sistema** con detección previa al primer pintado
   para evitar parpadeos.
 - **Diseño adaptable** a móvil, tableta y escritorio, con foco visible,
@@ -82,7 +93,6 @@ archivos externos.
 Quedan fuera, por ahora:
 
 - Armaduras dibujadas en el pentagrama, acordes y armonía.
-- Ritmo y figuras musicales.
 - Cuentas, sincronización en la nube o backend de cualquier tipo.
 
 ## Tecnología
@@ -178,6 +188,41 @@ resumen editable antes de empezar y sesión con corrección inmediata.
   `preferences.earTraining` y sus estadísticas en `earStats`, sin mezclarlas
   con las de lectura ni con el libro de fallos del repaso adaptativo.
 
+## Cómo funciona el modo ritmo
+
+El apartado `/ritmo` organiza la práctica en cuatro pestañas: escuela de
+figuras, niveles, repaso adaptativo y lectura a tempo.
+
+- **Duraciones exactas en ticks**: todas las figuras se miden en ticks con la
+  negra = 4 (resolución de semicorchea). Así, redonda = 16, blanca con puntillo
+  = 12, blanca = 8, negra con puntillo = 6, negra = 4, corchea = 2 y
+  semicorchea = 1. Los silencios duran lo mismo que su figura equivalente. Los
+  compases suman 8 ticks (2/4), 12 (3/4 y 6/8) o 16 (4/4), de modo que los
+  patrones y las preguntas de completar compás nunca dependen de decimales.
+- **Escuela y niveles**: la escuela muestra las once figuras y silencios y los
+  cuatro compases con su dibujo, duración y explicación. Los seis niveles
+  combinan reconocer figuras, calcular su duración, completar compás e
+  identificar el compás de un patrón. Cada nivel tiene diez preguntas y se
+  supera con ocho aciertos; todos están abiertos desde el principio.
+- **Lectura a tempo**: el metrónomo se programa con Web Audio API (un compás de
+  clic de entrada y después el pulso del patrón, con acentos al inicio del
+  compás y en el segundo grupo del 6/8) y la medición usa `performance.now()`
+  frente al reloj de audio. En modo táctil se toca una zona grande (o la barra
+  espaciadora) por cada figura con sonido; los silencios no se tocan. La
+  tolerancia se ajusta entre estricta (±0,10 s), normal (±0,18 s) y amplia
+  (±0,28 s), y el resultado muestra cada ataque como a tiempo, pronto, tarde o
+  sin tocar. El modo de opción múltiple lee el mismo tipo de patrones sin
+  pulsar.
+- **Repaso rítmico**: los fallos de figuras, silencios, compases y patrones se
+  guardan en un libro propio con claves como `fig:quarter`,
+  `complete:4/4:half` o `meter:6/8`. El repaso propone diez preguntas
+  ponderadas por número de fallos; cada entrada se retira tras dos aciertos
+  seguidos y vuelve a empezar si se falla de nuevo.
+- **Persistencia separada**: ajustes en `preferences.rhythm`, niveles en
+  `progress.rhythmLevels`, estadísticas en `rhythmStats` y fallos en
+  `rhythmReview`. Reiniciar el progreso limpia también estos datos rítmicos y
+  conserva las preferencias.
+
 ## PWA y uso sin conexión
 
 La aplicación se puede instalar como PWA desde navegadores compatibles. En
@@ -187,11 +232,12 @@ instalación se hace desde Safari con «Compartir → Añadir a pantalla de inic
 Las instrucciones también están en `/acerca#instalar`.
 
 El service worker (`public/sw.js`) se registra solo en producción y precachea
-las rutas principales (incluida `/oido`), los iconos, el manifiesto, las fuentes
-musicales y los recursos estáticos que cada página referencia en el HTML
-desplegado (también las rutas `/_next/static/immutable/...` de Vercel). El
-manifiesto incluye accesos directos a práctica libre, niveles, repaso y
-entrenamiento auditivo. El chunk diferido de VexFlow
+las rutas principales (incluidas `/oido` y `/ritmo`), los iconos, el
+manifiesto, las fuentes musicales y los recursos estáticos que cada página
+referencia en el HTML desplegado (también las rutas
+`/_next/static/immutable/...` de Vercel). El manifiesto incluye accesos
+directos a práctica libre, niveles, repaso, modo ritmo y entrenamiento
+auditivo. El chunk diferido de VexFlow
 se añade a la caché en segundo plano tras la primera visita. Las navegaciones
 usan red primero con respaldo en caché; los recursos estáticos usan caché
 primero.
@@ -213,15 +259,17 @@ components/
   practice/               Selectores, ejercicios, repaso, progreso y resúmenes
   providers/              Estado con persistencia local y contexto PWA
   pwa/                    Botón de instalación y avisos de conexión/actualización
+  rhythm/                 Escuela, niveles, quiz, lectura a tempo y repaso rítmico
   ui/                     Botones, controles segmentados, interruptores e iconos
 lib/
-  audio/                  Sintetizador local con Web Audio API y secuencias de tonos
+  audio/                  Sintetizador local con Web Audio API, tonos y metrónomo
   ear/                    Ajustes, catálogo, preguntas, feedback, audio y sesión de oído
   exercises/              Reglas, candidatos, generador, bolsa ponderada y sesión
   levels/                 Definición de los ocho niveles
   music/                  Alturas, claves y posiciones del pentagrama
   practice/               Preferencias y reglas de la práctica libre
   review/                 Libro de fallos, pesos, sesiones y textos del repaso
+  rhythm/                 Figuras, compases, patrones, niveles, timing y repaso
   stats/                  Formato de estadísticas
   storage/                Esquema versionado y adaptador de localStorage
 public/
@@ -234,12 +282,13 @@ tests/                    Pruebas unitarias con Vitest
 ## Privacidad y almacenamiento
 
 SolFa guarda un único objeto JSON bajo la clave `solfa:v1` de
-`localStorage` con preferencias (tema, última clave, práctica libre y
-entrenamiento auditivo), progreso de niveles por clave, estadísticas de
-lectura, estadísticas de oído y el libro de fallos del repaso por clave y
-candidato. El service worker mantiene además una caché local de recursos
+`localStorage` con preferencias (tema, última clave, práctica libre,
+entrenamiento auditivo y modo ritmo), progreso de niveles de lectura por clave,
+progreso de los niveles de ritmo, estadísticas de lectura, de oído y de ritmo,
+el libro de fallos del repaso de lectura por clave y candidato, y el libro de
+fallos rítmico. El service worker mantiene además una caché local de recursos
 estáticos y rutas para funcionar sin conexión. No se usan cookies, analítica ni
-peticiones a servidores propios, y el audio se genera en el dispositivo.
+peticiones a servidores propios, y todo el audio se genera en el dispositivo.
 
 El estado guardado se sanea al cargar: si el JSON está corrupto, la versión no
 coincide o algún campo es inválido, se aplican valores seguros por defecto sin
@@ -262,8 +311,10 @@ motor de sesión, el umbral de aprobación, la normalización de preferencias, e
 saneado de la persistencia, el libro de fallos y las sesiones del repaso
 adaptativo, la lógica del entrenamiento auditivo (catálogo de notas, escalas
 de las 24 tonalidades del círculo de quintas, intervalos, opciones únicas,
-feedback, sesión y secuencias de audio), el manifiesto PWA, los iconos y la
-configuración del service worker.
+feedback, sesión y secuencias de audio), el modo ritmo (figuras, compases y
+patrones exactos, generación de preguntas, repaso rítmico, programación de
+clics y evaluación de pulsaciones con tolerancia), el manifiesto PWA, los
+iconos y la configuración del service worker.
 
 ## Despliegue en Vercel
 
@@ -298,7 +349,6 @@ Las propuestas y mejoras son bienvenidas:
 
 - Armaduras y lectura tonal en el pentagrama.
 - Más modos de entrenamiento auditivo (acordes y melodías).
-- Ritmo y figuras musicales.
 - Sincronización opcional entre dispositivos.
 
 ## Licencia

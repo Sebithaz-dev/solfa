@@ -34,6 +34,19 @@ import {
   recordReviewResult,
 } from "@/lib/review/review";
 import {
+  getRhythmLevel,
+  type RhythmLevelId,
+} from "@/lib/rhythm/levels";
+import {
+  createEmptyRhythmReviewState,
+  recordRhythmReviewResult,
+  type RhythmReviewOutcome,
+} from "@/lib/rhythm/review";
+import {
+  normalizeRhythmSettings,
+  type RhythmSettings,
+} from "@/lib/rhythm/settings";
+import {
   loadPersistedState,
   savePersistedState,
 } from "@/lib/storage/localStorage";
@@ -48,6 +61,7 @@ interface SolFaContextValue {
   setLastClef: (clef: ClefId) => void;
   setFreeSettings: (settings: FreePracticeSettings) => void;
   setEarSettings: (settings: EarTrainingSettings) => void;
+  setRhythmSettings: (settings: RhythmSettings) => void;
   recordAnswer: (
     correct: boolean,
     currentStreak: number,
@@ -55,9 +69,19 @@ interface SolFaContextValue {
     candidateKey: string,
   ) => void;
   recordEarAnswer: (correct: boolean, currentStreak: number) => void;
+  recordRhythmAnswer: (
+    correct: boolean,
+    currentStreak: number,
+    reviewOutcomes: readonly RhythmReviewOutcome[],
+  ) => void;
   recordLevelAttempt: (
     clef: ClefId,
     levelId: LevelId,
+    correct: number,
+    passed: boolean,
+  ) => void;
+  recordRhythmLevelAttempt: (
+    levelId: RhythmLevelId,
     correct: number,
     passed: boolean,
   ) => void;
@@ -114,9 +138,12 @@ const SERVER_VALUE: SolFaContextValue = {
   setLastClef: noop,
   setFreeSettings: noop,
   setEarSettings: noop,
+  setRhythmSettings: noop,
   recordAnswer: noop,
   recordEarAnswer: noop,
+  recordRhythmAnswer: noop,
   recordLevelAttempt: noop,
+  recordRhythmLevelAttempt: noop,
   resetProgress: noop,
 };
 
@@ -208,6 +235,17 @@ function HydratedSolFaProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
+  const setRhythmSettings = useCallback((settings: RhythmSettings) => {
+    const normalized = normalizeRhythmSettings(settings);
+    setState((previous) => ({
+      ...previous,
+      preferences: {
+        ...previous.preferences,
+        rhythm: normalized,
+      },
+    }));
+  }, []);
+
   const recordAnswer = useCallback(
     (correct: boolean, currentStreak: number, clef: ClefId, candidateKey: string) => {
       const safeStreak =
@@ -264,6 +302,79 @@ function HydratedSolFaProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  const recordRhythmAnswer = useCallback(
+    (
+      correct: boolean,
+      currentStreak: number,
+      reviewOutcomes: readonly RhythmReviewOutcome[],
+    ) => {
+      const safeStreak =
+        Number.isFinite(currentStreak) && currentStreak > 0
+          ? Math.trunc(currentStreak)
+          : 0;
+      setState((previous) => {
+        const stats = previous.rhythmStats;
+        let rhythmReview = previous.rhythmReview;
+        for (const outcome of reviewOutcomes) {
+          rhythmReview = recordRhythmReviewResult(
+            rhythmReview,
+            outcome.key,
+            outcome.correct,
+          );
+        }
+        return {
+          ...previous,
+          rhythmStats: {
+            totalAnswered: stats.totalAnswered + 1,
+            totalCorrect: stats.totalCorrect + (correct ? 1 : 0),
+            totalIncorrect: stats.totalIncorrect + (correct ? 0 : 1),
+            bestStreak: Math.max(
+              stats.bestStreak,
+              correct ? safeStreak : 0,
+            ),
+          },
+          rhythmReview,
+        };
+      });
+    },
+    [],
+  );
+
+  const recordRhythmLevelAttempt = useCallback(
+    (levelId: RhythmLevelId, correct: number, passed: boolean) => {
+      const level = getRhythmLevel(levelId);
+      if (!level) return;
+      const safeCorrect = Math.max(
+        0,
+        Math.min(level.questionCount, Math.trunc(correct)),
+      );
+      const playedAt = Date.now();
+
+      setState((previous) => {
+        const previousEntry = previous.progress.rhythmLevels[levelId];
+        return {
+          ...previous,
+          progress: {
+            ...previous.progress,
+            rhythmLevels: {
+              ...previous.progress.rhythmLevels,
+              [levelId]: {
+                attempts: (previousEntry?.attempts ?? 0) + 1,
+                bestCorrect: Math.max(
+                  previousEntry?.bestCorrect ?? 0,
+                  safeCorrect,
+                ),
+                passed: Boolean(previousEntry?.passed || passed),
+                lastPlayedAt: playedAt,
+              },
+            },
+          },
+        };
+      });
+    },
+    [],
+  );
+
   const recordLevelAttempt = useCallback(
     (clef: ClefId, levelId: LevelId, correct: number, passed: boolean) => {
       const level = getLevel(levelId);
@@ -307,10 +418,15 @@ function HydratedSolFaProvider({ children }: { children: ReactNode }) {
   const resetProgress = useCallback(() => {
     setState((previous) => ({
       ...previous,
-      progress: { levels: createEmptyLevelProgress() },
+      progress: {
+        levels: createEmptyLevelProgress(),
+        rhythmLevels: {},
+      },
       stats: { ...EMPTY_STATS },
       earStats: { ...EMPTY_STATS },
+      rhythmStats: { ...EMPTY_STATS },
       review: createEmptyReviewState(),
+      rhythmReview: createEmptyRhythmReviewState(),
     }));
   }, []);
 
@@ -323,9 +439,12 @@ function HydratedSolFaProvider({ children }: { children: ReactNode }) {
       setLastClef,
       setFreeSettings,
       setEarSettings,
+      setRhythmSettings,
       recordAnswer,
       recordEarAnswer,
+      recordRhythmAnswer,
       recordLevelAttempt,
+      recordRhythmLevelAttempt,
       resetProgress,
     }),
     [
@@ -335,9 +454,12 @@ function HydratedSolFaProvider({ children }: { children: ReactNode }) {
       setLastClef,
       setFreeSettings,
       setEarSettings,
+      setRhythmSettings,
       recordAnswer,
       recordEarAnswer,
+      recordRhythmAnswer,
       recordLevelAttempt,
+      recordRhythmLevelAttempt,
       resetProgress,
     ],
   );

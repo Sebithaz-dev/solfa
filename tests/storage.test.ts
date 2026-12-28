@@ -23,12 +23,28 @@ describe("persistencia local versionada", () => {
       difficulty: "normal",
       tonality: "C-major",
     });
+    expect(state.preferences.rhythm).toEqual({
+      answerMode: "tap",
+      toleranceMs: 180,
+      bpm: 72,
+      timeSignature: "4/4",
+      measures: 1,
+      difficulty: "easy",
+    });
+    expect(state.progress.rhythmLevels).toEqual({});
     expect(state.earStats).toEqual({
       totalAnswered: 0,
       totalCorrect: 0,
       totalIncorrect: 0,
       bestStreak: 0,
     });
+    expect(state.rhythmStats).toEqual({
+      totalAnswered: 0,
+      totalCorrect: 0,
+      totalIncorrect: 0,
+      bestStreak: 0,
+    });
+    expect(state.rhythmReview).toEqual({});
   });
 
   it("cae en los valores por defecto ante JSON corrupto o versión desconocida", () => {
@@ -59,10 +75,24 @@ describe("persistencia local versionada", () => {
             includeAccidentals: "sí",
             difficulty: "imposible",
           },
+          rhythm: {
+            answerMode: "golpear",
+            toleranceMs: 50,
+            bpm: 999,
+            timeSignature: "7/8",
+            measures: 9,
+            difficulty: "imposible",
+          },
         },
         progress: "corrupto",
         stats: { totalAnswered: -5, totalCorrect: "muchos" },
         earStats: { totalAnswered: -3, totalCorrect: "muchos" },
+        rhythmStats: { totalAnswered: -4, totalCorrect: "muchos" },
+        rhythmReview: {
+          "fig:quarter": { failures: 0, consecutiveCorrect: 0 },
+          "fig:inventada": { failures: 2, consecutiveCorrect: 0 },
+          "meter:4/4": "corrupto",
+        },
       }),
     );
 
@@ -78,6 +108,15 @@ describe("persistencia local versionada", () => {
       tonality: "C-major",
     });
     expect(state.progress.levels.treble).toEqual({});
+    expect(state.progress.rhythmLevels).toEqual({});
+    expect(state.preferences.rhythm).toEqual({
+      answerMode: "tap",
+      toleranceMs: 180,
+      bpm: 140,
+      timeSignature: "4/4",
+      measures: 1,
+      difficulty: "easy",
+    });
     expect(state.stats).toEqual({
       totalAnswered: 0,
       totalCorrect: 0,
@@ -90,6 +129,13 @@ describe("persistencia local versionada", () => {
       totalIncorrect: 0,
       bestStreak: 0,
     });
+    expect(state.rhythmStats).toEqual({
+      totalAnswered: 0,
+      totalCorrect: 0,
+      totalIncorrect: 0,
+      bestStreak: 0,
+    });
+    expect(state.rhythmReview).toEqual({});
   });
 
   it("conserva y sanea el progreso y las estadísticas válidas", () => {
@@ -111,6 +157,14 @@ describe("persistencia local versionada", () => {
           includeAccidentals: true,
           difficulty: "expert",
         },
+        rhythm: {
+          answerMode: "choices",
+          toleranceMs: 280,
+          bpm: 96,
+          timeSignature: "6/8",
+          measures: 2,
+          difficulty: "challenging",
+        },
       },
       progress: {
         levels: {
@@ -131,6 +185,16 @@ describe("persistencia local versionada", () => {
             "1": { attempts: 2, bestCorrect: 1, passed: false },
           },
         },
+        rhythmLevels: {
+          "1": {
+            attempts: 2,
+            bestCorrect: 99,
+            passed: true,
+            lastPlayedAt: 1700000000100,
+          },
+          "2": { attempts: 0, bestCorrect: 0, passed: false },
+          "99": { attempts: 1, bestCorrect: 1, passed: false },
+        },
       },
       stats: {
         totalAnswered: 12,
@@ -143,6 +207,18 @@ describe("persistencia local versionada", () => {
         totalCorrect: 5,
         totalIncorrect: 2,
         bestStreak: 99,
+      },
+      rhythmStats: {
+        totalAnswered: 9,
+        totalCorrect: 6,
+        totalIncorrect: 3,
+        bestStreak: 99,
+      },
+      rhythmReview: {
+        "fig:quarter": { failures: 3, consecutiveCorrect: 1 },
+        "complete:4/4:half": { failures: 1, consecutiveCorrect: 0 },
+        "meter:6/8": { failures: 2, consecutiveCorrect: 2 },
+        "clave:inventada": { failures: 1, consecutiveCorrect: 0 },
       },
     };
 
@@ -180,6 +256,32 @@ describe("persistencia local versionada", () => {
       totalIncorrect: 2,
       bestStreak: 5,
     });
+    expect(state.preferences.rhythm).toEqual({
+      answerMode: "choices",
+      toleranceMs: 280,
+      bpm: 96,
+      timeSignature: "6/8",
+      measures: 2,
+      difficulty: "challenging",
+    });
+    expect(state.progress.rhythmLevels["1"]).toEqual({
+      attempts: 2,
+      bestCorrect: 10,
+      passed: true,
+      lastPlayedAt: 1700000000100,
+    });
+    expect(state.progress.rhythmLevels["2"]).toBeUndefined();
+    expect("99" in state.progress.rhythmLevels).toBe(false);
+    expect(state.rhythmStats).toEqual({
+      totalAnswered: 9,
+      totalCorrect: 6,
+      totalIncorrect: 3,
+      bestStreak: 6,
+    });
+    expect(state.rhythmReview).toEqual({
+      "fig:quarter": { failures: 3, consecutiveCorrect: 1 },
+      "complete:4/4:half": { failures: 1, consecutiveCorrect: 0 },
+    });
   });
 
   it("serializa y vuelve a leer un estado completo sin pérdida", () => {
@@ -202,6 +304,14 @@ describe("persistencia local versionada", () => {
           difficulty: "expert",
           tonality: "G-major",
         },
+        rhythm: {
+          answerMode: "tap",
+          toleranceMs: 100,
+          bpm: 120,
+          timeSignature: "3/4",
+          measures: 2,
+          difficulty: "normal",
+        },
       },
       progress: {
         levels: {
@@ -211,6 +321,9 @@ describe("persistencia local versionada", () => {
           },
           tenor: {},
           bass: {},
+        },
+        rhythmLevels: {
+          "3": { attempts: 4, bestCorrect: 8, passed: true, lastPlayedAt: 456 },
         },
       },
       stats: {
@@ -225,6 +338,12 @@ describe("persistencia local versionada", () => {
         totalIncorrect: 4,
         bestStreak: 5,
       },
+      rhythmStats: {
+        totalAnswered: 22,
+        totalCorrect: 17,
+        totalIncorrect: 5,
+        bestStreak: 8,
+      },
       review: {
         treble: {},
         alto: {},
@@ -232,6 +351,10 @@ describe("persistencia local versionada", () => {
         bass: {
           "pitch:G2": { failures: 2, consecutiveCorrect: 1 },
         },
+      },
+      rhythmReview: {
+        "fig:eighth": { failures: 1, consecutiveCorrect: 0 },
+        "complete:6/8:dotted-quarter": { failures: 2, consecutiveCorrect: 1 },
       },
     };
 
@@ -282,6 +405,22 @@ describe("persistencia local versionada", () => {
       tenor: {},
       bass: {},
     });
+    expect(state.progress.rhythmLevels).toEqual({});
+    expect(state.preferences.rhythm).toEqual({
+      answerMode: "tap",
+      toleranceMs: 180,
+      bpm: 72,
+      timeSignature: "4/4",
+      measures: 1,
+      difficulty: "easy",
+    });
+    expect(state.rhythmStats).toEqual({
+      totalAnswered: 0,
+      totalCorrect: 0,
+      totalIncorrect: 0,
+      bestStreak: 0,
+    });
+    expect(state.rhythmReview).toEqual({});
   });
 
   it("conserva el método de teclado y su rango sin recortarlo a una octava", () => {

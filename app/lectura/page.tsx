@@ -9,12 +9,13 @@ import {
 import {
   ArrowRightIcon,
   HeadphonesIcon,
+  MusicIcon,
 } from "@/components/ui/Icons";
 
 export const metadata = {
   title: "Lectura musical",
   description:
-    "Elige entre práctica libre, ocho niveles progresivos y repaso adaptativo para entrenar tu lectura musical. También puedes entrenar el oído con notas e intervalos.",
+    "Elige entre práctica libre, ocho niveles progresivos y repaso adaptativo para entrenar tu lectura musical. También puedes entrenar el oído o practicar ritmo con metrónomo local.",
 };
 
 const READING_PATHS = [
@@ -114,22 +115,42 @@ export default function LecturaPage() {
       <section className="mx-auto max-w-5xl px-5 pb-16 sm:px-8 sm:pb-24">
         <ProgressSummary />
 
-        <div className="mt-6 flex flex-col items-center justify-between gap-4 rounded-[1.75rem] border border-line/70 bg-surface/55 px-6 py-5 text-center sm:flex-row sm:text-left">
-          <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-accent-strong">
-              <HeadphonesIcon className="h-5 w-5" />
-            </span>
-            <p className="text-sm text-muted">
-              ¿También quieres practicar de oído?
-            </p>
+        <div className="mt-6 grid gap-4 lg:grid-cols-2">
+          <div className="flex flex-col items-center justify-between gap-4 rounded-[1.75rem] border border-line/70 bg-surface/55 px-6 py-5 text-center sm:flex-row sm:text-left">
+            <div className="flex items-center gap-3">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-accent-strong">
+                <MusicIcon className="h-5 w-5" />
+              </span>
+              <p className="text-sm text-muted">
+                ¿Quieres trabajar figuras, compases y pulso?
+              </p>
+            </div>
+            <Link
+              href="/ritmo"
+              className="group inline-flex shrink-0 items-center gap-2 rounded-full text-sm font-semibold text-accent-strong transition-colors hover:text-accent-solid focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-bg"
+            >
+              Ir a modo ritmo
+              <ArrowRightIcon className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+            </Link>
           </div>
-          <Link
-            href="/oido"
-            className="group inline-flex items-center gap-2 rounded-full text-sm font-semibold text-accent-strong transition-colors hover:text-accent-solid focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-bg"
-          >
-            Ir a entrenamiento auditivo
-            <ArrowRightIcon className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-          </Link>
+
+          <div className="flex flex-col items-center justify-between gap-4 rounded-[1.75rem] border border-line/70 bg-surface/55 px-6 py-5 text-center sm:flex-row sm:text-left">
+            <div className="flex items-center gap-3">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-accent-strong">
+                <HeadphonesIcon className="h-5 w-5" />
+              </span>
+              <p className="text-sm text-muted">
+                ¿También quieres practicar de oído?
+              </p>
+            </div>
+            <Link
+              href="/oido"
+              className="group inline-flex shrink-0 items-center gap-2 rounded-full text-sm font-semibold text-accent-strong transition-colors hover:text-accent-solid focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-bg"
+            >
+              Ir a entrenamiento auditivo
+              <ArrowRightIcon className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+            </Link>
+          </div>
         </div>
       </section>
     </>

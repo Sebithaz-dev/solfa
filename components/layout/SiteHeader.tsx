@@ -9,6 +9,7 @@ import { ThemeToggle } from "./ThemeToggle";
 const NAV_LINKS = [
   { href: "/", label: "Inicio", ariaLabel: "Inicio" },
   { href: "/lectura", label: "Lectura", ariaLabel: "Lectura musical" },
+  { href: "/ritmo", label: "Ritmo", ariaLabel: "Modo ritmo" },
   { href: "/oido", label: "Oído", ariaLabel: "Oído musical" },
   { href: "/acerca", label: "Acerca", ariaLabel: "Acerca de SolFa" },
 ] as const;

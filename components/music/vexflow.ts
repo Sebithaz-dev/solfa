@@ -1,8 +1,21 @@
 import { getPitchAtPosition } from "@/lib/music/staff";
 import type { Accidental, ClefId } from "@/lib/music/types";
+import {
+  getFigure,
+  getTimeSignature,
+  type FigureId,
+  type TimeSignatureId,
+} from "@/lib/rhythm/figures";
 import { SCORE_HEIGHT, SCORE_WIDTH } from "./scoreLayout";
 
 type VexFlowModule = typeof import("vexflow/core");
+
+export const RHYTHM_SCORE_WIDTH = 440;
+export const RHYTHM_SCORE_HEIGHT = 136;
+const RHYTHM_LINE_SPACING = 14;
+const RHYTHM_STAVE_TOP_Y = 34;
+const RHYTHM_STAVE_X = 20;
+const RHYTHM_STAVE_WIDTH = 400;
 
 /**
  * Geometría compartida con el pentagrama histórico (440 × 204): líneas de
@@ -75,13 +88,18 @@ export interface StaffNoteScene {
   readonly showStem: boolean;
 }
 
-function prepareSvg(vexflow: VexFlowModule, target: HTMLDivElement) {
+function prepareSvg(
+  vexflow: VexFlowModule,
+  target: HTMLDivElement,
+  width = SCORE_WIDTH,
+  height = SCORE_HEIGHT,
+) {
   target.replaceChildren();
   const renderer = new vexflow.Renderer(
     target,
     vexflow.Renderer.Backends.SVG,
   );
-  renderer.resize(SCORE_WIDTH, SCORE_HEIGHT);
+  renderer.resize(width, height);
 
   // VexFlow fija en línea un ancho de 440 px para el contenedor y el SVG.
   // Lo liberamos y dejamos que el viewBox escale con la tarjeta.
@@ -199,6 +217,224 @@ export function drawStaffNote(
 
   if (!scene.showStem) {
     target.querySelectorAll(".vf-stem").forEach((stem) => stem.remove());
+  }
+}
+
+export interface RhythmScoreScene {
+  readonly figures: readonly FigureId[];
+  /** Compás que se dibuja en el pentagrama; null si debe ocultarse. */
+  readonly timeSignature: TimeSignatureId | null;
+  /** Compás usado para agrupar las barras de corcheas. */
+  readonly beamMeter: TimeSignatureId | null;
+  readonly measures: number;
+  readonly measureTicks: number;
+  /** Reserva el hueco final para una figura que falta. */
+  readonly placeholder?: boolean;
+}
+
+const GHOST_DURATIONS: readonly { readonly ticks: number; readonly duration: string }[] = [
+  { ticks: 16, duration: "w" },
+  { ticks: 12, duration: "hd" },
+  { ticks: 8, duration: "h" },
+  { ticks: 6, duration: "qd" },
+  { ticks: 4, duration: "q" },
+  { ticks: 2, duration: "8" },
+  { ticks: 1, duration: "16" },
+];
+
+const REST_LINES: Partial<Record<FigureId, number>> = {
+  "whole-rest": 4,
+  "half-rest": 3,
+  "quarter-rest": 3,
+  "eighth-rest": 3,
+};
+
+function ghostDurationForTicks(ticks: number): string {
+  const match = GHOST_DURATIONS.find((item) => item.ticks <= ticks);
+  return match?.duration ?? "16";
+}
+
+function ghostFillers(ticks: number): string[] {
+  const result: string[] = [];
+  let remaining = Math.max(0, Math.round(ticks));
+  while (remaining > 0) {
+    const match = GHOST_DURATIONS.find((item) => item.ticks <= remaining);
+    if (!match) break;
+    result.push(match.duration);
+    remaining -= match.ticks;
+  }
+  return result;
+}
+
+function createRhythmNote(vexflow: VexFlowModule, figureId: FigureId) {
+  const figure = getFigure(figureId);
+  const restLine = REST_LINES[figureId];
+  const note = new vexflow.StaveNote({
+    keys: ["b/4"],
+    duration: figure.vexDuration,
+    type: figure.isRest ? "r" : "n",
+    stemDirection: figure.isRest ? undefined : vexflow.Stem.DOWN,
+    autoStem: false,
+    restLine,
+  });
+  note.setStyle({ fillStyle: "currentColor", strokeStyle: "currentColor" });
+  if (figure.vexDots > 0) {
+    vexflow.Dot.buildAndAttach([note], { all: true });
+  }
+  return note;
+}
+
+function drawRhythmMeasure(
+  vexflow: VexFlowModule,
+  context: ReturnType<typeof prepareSvg>,
+  target: HTMLDivElement,
+  stave: InstanceType<VexFlowModule["Stave"]>,
+  figures: readonly FigureId[],
+  beamMeter: TimeSignatureId | null,
+  trailingGhostTicks: number,
+) {
+  const notes = figures.map((figureId) => createRhythmNote(vexflow, figureId));
+  const fillers = ghostFillers(trailingGhostTicks).map(
+    (duration) => new vexflow.GhostNote(duration),
+  );
+  const tickables = [...notes, ...fillers];
+  if (tickables.length === 0) return;
+
+  const voice = new vexflow.Voice({ numBeats: 4, beatValue: 4 })
+    .setMode(vexflow.Voice.Mode.SOFT)
+    .addTickables(tickables);
+
+  const beams = notes.some((note) => !note.isRest())
+    ? vexflow.Beam.generateBeams(tickables, {
+        groups: vexflow.Beam.getDefaultBeamGroups(beamMeter ?? "4/4"),
+        stemDirection: vexflow.Stem.DOWN,
+      })
+    : [];
+
+  new vexflow.Formatter()
+    .joinVoices([voice])
+    .formatToStave([voice], stave);
+  voice.draw(context, stave);
+
+  for (const beam of beams) {
+    beam.setContext(context).draw();
+  }
+
+  void target;
+}
+
+/** Dibuja una figura o un patrón rítmico sobre un pentagrama sin clave. */
+export function drawRhythmScore(
+  vexflow: VexFlowModule,
+  target: HTMLDivElement,
+  scene: RhythmScoreScene,
+): void {
+  const context = prepareSvg(
+    vexflow,
+    target,
+    RHYTHM_SCORE_WIDTH,
+    RHYTHM_SCORE_HEIGHT,
+  );
+  if (scene.figures.length === 0) return;
+
+  const timeSignatureLabel = scene.timeSignature;
+
+  // Una sola figura sin compás: se centra con dos silencios fantasma.
+  if (
+    scene.figures.length === 1 &&
+    timeSignatureLabel === null &&
+    scene.measures === 1
+  ) {
+    const figure = getFigure(scene.figures[0]);
+    const stave = new vexflow.Stave(
+      RHYTHM_STAVE_X,
+      RHYTHM_STAVE_TOP_Y,
+      RHYTHM_STAVE_WIDTH,
+      {
+        spacingBetweenLinesPx: RHYTHM_LINE_SPACING,
+        spaceAboveStaffLn: 1,
+        spaceBelowStaffLn: 1,
+      },
+    );
+    stave.setBegBarType(vexflow.BarlineType.NONE);
+    stave.setEndBarType(vexflow.BarlineType.NONE);
+    stave.setContext(context).draw();
+
+    const pad = ghostDurationForTicks(figure.ticks);
+    const note = createRhythmNote(vexflow, scene.figures[0]);
+    const tickables = [
+      new vexflow.GhostNote(pad),
+      note,
+      new vexflow.GhostNote(pad),
+    ];
+    const voice = new vexflow.Voice({ numBeats: 4, beatValue: 4 })
+      .setMode(vexflow.Voice.Mode.SOFT)
+      .addTickables(tickables);
+    new vexflow.Formatter()
+      .joinVoices([voice])
+      .formatToStave([voice], stave);
+    voice.draw(context, stave);
+    return;
+  }
+
+  const measures = Math.max(1, scene.measures);
+  const gap = measures > 1 ? 12 : 0;
+  const width = (RHYTHM_STAVE_WIDTH - gap * (measures - 1)) / measures;
+  const total = scene.measureTicks * measures;
+  const sum = scene.figures.reduce(
+    (accumulator, id) => accumulator + getFigure(id).ticks,
+    0,
+  );
+  const placeholderTicks = scene.placeholder ? Math.max(0, total - sum) : 0;
+
+  let figureIndex = 0;
+  for (let measure = 0; measure < measures; measure += 1) {
+    const stave = new vexflow.Stave(
+      RHYTHM_STAVE_X + measure * (width + gap),
+      RHYTHM_STAVE_TOP_Y,
+      width,
+      {
+        spacingBetweenLinesPx: RHYTHM_LINE_SPACING,
+        spaceAboveStaffLn: 1,
+        spaceBelowStaffLn: 1,
+      },
+    );
+    stave.setBegBarType(vexflow.BarlineType.NONE);
+    stave.setEndBarType(
+      measure === measures - 1
+        ? vexflow.BarlineType.END
+        : vexflow.BarlineType.SINGLE,
+    );
+    if (measure === 0 && timeSignatureLabel) {
+      stave.addTimeSignature(getTimeSignature(timeSignatureLabel).id);
+    }
+    stave.setContext(context).draw();
+
+    const measureFigures: FigureId[] = [];
+    let ticksInMeasure = 0;
+    while (figureIndex < scene.figures.length) {
+      const id = scene.figures[figureIndex];
+      const ticks = getFigure(id).ticks;
+      if (ticksInMeasure > 0 && ticksInMeasure + ticks > scene.measureTicks) {
+        break;
+      }
+      measureFigures.push(id);
+      figureIndex += 1;
+      ticksInMeasure += ticks;
+      if (ticksInMeasure >= scene.measureTicks) break;
+    }
+
+    const trailingGhosts =
+      measure === measures - 1 ? placeholderTicks : 0;
+    drawRhythmMeasure(
+      vexflow,
+      context,
+      target,
+      stave,
+      measureFigures,
+      scene.beamMeter ?? scene.timeSignature,
+      trailingGhosts,
+    );
   }
 }
 

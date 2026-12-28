@@ -21,6 +21,12 @@ const QUICK_LINKS = [
       "Ocho etapas progresivas, desde reconocer líneas y espacios hasta leer con soltura.",
   },
   {
+    href: "/ritmo",
+    title: "Modo ritmo",
+    description:
+      "Figuras, silencios y compases con metrónomo local, lectura a tempo y repaso adaptativo.",
+  },
+  {
     href: "/oido",
     title: "Entrenamiento auditivo",
     description:
@@ -35,7 +41,7 @@ export default function HomePage() {
         <div className="mx-auto max-w-4xl px-5 pb-12 pt-16 text-center sm:px-8 sm:pb-16 sm:pt-24">
           <p className="animate-fade-up inline-flex items-center justify-center gap-3 text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-accent-strong">
             <span className="h-px w-6 bg-accent/60" aria-hidden="true" />
-            SolFa · Lectura y oído
+            SolFa · Lectura, oído y ritmo
             <span className="h-px w-6 bg-accent/60" aria-hidden="true" />
           </p>
 
@@ -45,8 +51,8 @@ export default function HomePage() {
           </h1>
 
           <p className="animate-fade-up mx-auto mt-5 max-w-xl text-balance text-base leading-relaxed text-muted [animation-delay:100ms] sm:text-lg">
-            Practica lectura en el pentagrama y entrena el oído con ejercicios
-            breves, claros y sin distracciones.
+            Practica lectura en el pentagrama, entrena el oído y trabaja el
+            ritmo con ejercicios breves, claros y sin distracciones.
           </p>
 
           <div className="animate-fade-up mt-8 flex flex-col items-center justify-center gap-3 [animation-delay:140ms] sm:flex-row">
@@ -111,7 +117,7 @@ export default function HomePage() {
             Elige por dónde empezar
           </h2>
           <span className="hidden text-sm text-muted sm:inline">
-            Tres formas de practicar
+            Cuatro formas de practicar
           </span>
         </div>
 

@@ -7,6 +7,7 @@ import {
   DownloadIcon,
   GitHubIcon,
   HeadphonesIcon,
+  MusicIcon,
 } from "@/components/ui/Icons";
 import {
   AUTHOR_HANDLE,
@@ -17,7 +18,7 @@ import {
 export const metadata = {
   title: "Acerca de SolFa",
   description:
-    "Qué es SolFa, cómo funciona, cómo cuida tus datos y qué incluye su hoja de ruta.",
+    "Qué es SolFa, cómo funciona su lectura musical, su entrenamiento auditivo y su modo ritmo, cómo cuida tus datos y qué incluye su hoja de ruta.",
 };
 
 function Principle({
@@ -47,9 +48,10 @@ export default function AboutPage() {
           Leer música no debería ser un privilegio
         </h1>
         <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
-          SolFa es una herramienta libre para practicar lectura musical y
-          entrenamiento auditivo desde el primer día. Sin cuentas, sin anuncios
-          y sin pagos: solo un pentagrama o un sonido y una decisión que tomar.
+          SolFa es una herramienta libre para practicar lectura musical,
+          entrenamiento auditivo y ritmo desde el primer día. Sin cuentas, sin
+          anuncios y sin pagos: solo un pentagrama, un sonido o un pulso y una
+          decisión que tomar.
         </p>
       </header>
 
@@ -133,10 +135,17 @@ export default function AboutPage() {
             Do a Si acepta enarmónicos como Fa♯ y Sol♭.
           </Principle>
           <Principle title="Audio local y sin conexión">
-            El entrenamiento auditivo y los breves avisos de acierto o error
-            sintetizan cada sonido con Web Audio API en tu navegador. No
-            descarga archivos de sonido ni depende de servicios externos, así
-            que puedes practicar incluso sin conexión.
+            El entrenamiento auditivo, el metrónomo del modo ritmo y los breves
+            avisos de acierto o error sintetizan cada sonido con Web Audio API
+            en tu navegador. No descarga archivos de sonido ni depende de
+            servicios externos, así que puedes practicar incluso sin conexión.
+          </Principle>
+          <Principle title="Ritmo sin frustración">
+            En la lectura a tempo puedes pulsar una zona táctil grande con
+            tolerancia ajustable, seguir el pulso con la barra espaciadora o
+            cambiar a opción múltiple. La escuela de figuras, los seis niveles y
+            el repaso adaptativo completan el trabajo rítmico sin bloquear el
+            avance.
           </Principle>
           <Principle title="Funciona sin conexión">
             SolFa es una aplicación web instalable. Tras la primera visita,
@@ -199,7 +208,7 @@ export default function AboutPage() {
         <div className="card p-6 sm:p-7">
           <p className="eyebrow">Qué incluye esta versión</p>
           <h2 className="mt-2 font-display text-2xl font-semibold tracking-[-0.015em] text-ink">
-            MVP de lectura y oído musical
+            MVP de lectura, oído y ritmo musical
           </h2>
           <ul className="mt-4 space-y-2.5 text-sm leading-relaxed text-muted">
             {[
@@ -209,6 +218,7 @@ export default function AboutPage() {
               "Ocho niveles de diez preguntas con aprobación en ocho aciertos.",
               "Repaso adaptativo que prioriza las notas y posiciones falladas.",
               "Entrenamiento auditivo: reconocer notas e intervalos con audio sintetizado en el navegador.",
+              "Modo ritmo: escuela de figuras y silencios, seis niveles progresivos, lectura a tempo con metrónomo local (pulsando o en opción múltiple) y repaso adaptativo de figuras, compases y patrones.",
               "Corrección inmediata con explicación de cada posición o intervalo y un breve aviso sonoro.",
               "Aplicación instalable y utilizable sin conexión tras la primera carga.",
               "Tema claro, oscuro o según el sistema, y diseño adaptable a móvil.",
@@ -235,7 +245,6 @@ export default function AboutPage() {
             {[
               "Armaduras y tonalidades",
               "Acordes y armonía",
-              "Ritmo y figuras musicales",
               "Cuentas opcionales para sincronizar",
             ].map((item) => (
               <li
@@ -306,6 +315,16 @@ export default function AboutPage() {
         <Link href="/lectura/libre" className={buttonClassName({ size: "lg" })}>
           Practicar ahora
           <ArrowRightIcon className="h-4 w-4" />
+        </Link>
+        <Link
+          href="/ritmo"
+          className={buttonClassName({
+            variant: "secondary",
+            size: "lg",
+          })}
+        >
+          <MusicIcon className="h-4 w-4" />
+          Practicar ritmo
         </Link>
         <Link
           href="/oido"

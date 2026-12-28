@@ -159,6 +159,142 @@ export function unlockAudio(): boolean {
   return true;
 }
 
+let clickSources: OscillatorNode[] = [];
+let clickGains: GainNode[] = [];
+let clickTimer: ReturnType<typeof setTimeout> | null = null;
+let clickToken = 0;
+
+/** Detiene el metrónomo o pista de clics activa, si la hay. */
+export function stopClickTrack(): void {
+  clickToken += 1;
+  if (clickTimer !== null) {
+    clearTimeout(clickTimer);
+    clickTimer = null;
+  }
+  for (const source of clickSources) {
+    try {
+      source.stop();
+    } catch {
+      // Ya estaba detenido.
+    }
+    try {
+      source.disconnect();
+    } catch {
+      // Ya estaba desconectado.
+    }
+  }
+  for (const gain of clickGains) {
+    try {
+      gain.disconnect();
+    } catch {
+      // Ya estaba desconectado.
+    }
+  }
+  clickSources = [];
+  clickGains = [];
+}
+
+export interface ScheduledClick {
+  readonly offsetSeconds: number;
+  readonly accent?: boolean;
+}
+
+export interface ClickTrackTiming {
+  /** Marca de `performance.now()` que corresponde al offset 0 de la pista. */
+  readonly startedAtMs: number;
+  readonly durationMs: number;
+}
+
+/**
+ * Programa una pista de clics breves (metrónomo) con Web Audio. Devuelve la
+ * referencia de tiempo para sincronizar las pulsaciones del usuario. El
+ * audio se programa con precisión de reloj de audio y no depende de timers.
+ */
+export function startClickTrack(
+  events: readonly ScheduledClick[],
+  durationSeconds: number,
+  onEnded?: () => void,
+): ClickTrackTiming | null {
+  if (events.length === 0) return null;
+  const ctx = getAudioContext();
+  if (!ctx) return null;
+
+  stopClickTrack();
+  if (ctx.state === "suspended") {
+    void ctx.resume().catch(() => {});
+  }
+
+  const token = clickToken;
+  const anchorPerf = performance.now();
+  const anchorAudio = ctx.currentTime;
+  const leadSeconds = 0.08;
+  const startAudio = anchorAudio + leadSeconds;
+  const startedAtMs = anchorPerf + leadSeconds * 1000;
+  const sources: OscillatorNode[] = [];
+  const gains: GainNode[] = [];
+
+  try {
+    for (const event of events) {
+      const when = startAudio + Math.max(0, event.offsetSeconds);
+      const oscillator = ctx.createOscillator();
+      oscillator.type = event.accent ? "sine" : "triangle";
+      oscillator.frequency.setValueAtTime(event.accent ? 1568 : 1046.5, when);
+
+      const envelope = ctx.createGain();
+      const peak = event.accent ? 0.34 : 0.2;
+      envelope.gain.setValueAtTime(0.0001, when);
+      envelope.gain.exponentialRampToValueAtTime(peak, when + 0.004);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, when + 0.045);
+
+      oscillator.connect(envelope);
+      envelope.connect(ctx.destination);
+      oscillator.start(when);
+      oscillator.stop(when + 0.06);
+      sources.push(oscillator);
+      gains.push(envelope);
+    }
+  } catch {
+    for (const source of sources) {
+      try {
+        source.disconnect();
+      } catch {
+        // Sin conexión que liberar.
+      }
+    }
+    for (const gain of gains) {
+      try {
+        gain.disconnect();
+      } catch {
+        // Sin conexión que liberar.
+      }
+    }
+    return null;
+  }
+
+  clickSources = sources;
+  clickGains = gains;
+  const durationMs = Math.max(120, Math.ceil((durationSeconds + 0.08) * 1000));
+
+  if (onEnded) {
+    clickTimer = setTimeout(() => {
+      clickTimer = null;
+      if (token !== clickToken) return;
+      clickSources = [];
+      clickGains = [];
+      onEnded();
+    }, durationMs);
+  } else {
+    clickTimer = setTimeout(() => {
+      clickTimer = null;
+      if (token !== clickToken) return;
+      clickSources = [];
+      clickGains = [];
+    }, durationMs);
+  }
+
+  return { startedAtMs, durationMs };
+}
+
 export function stopAudio(): void {
   if (endTimer !== null) {
     clearTimeout(endTimer);
