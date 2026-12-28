@@ -204,7 +204,9 @@ figuras, niveles, repaso adaptativo y lectura a tempo.
   combinan reconocer figuras, calcular su duración, completar compás e
   identificar el compás de un patrón. Cada nivel tiene diez preguntas y se
   supera con ocho aciertos; todos están abiertos desde el principio.
-- **Lectura a tempo**: el metrónomo se programa con Web Audio API (un compás de
+- **Lectura a tempo**: se configura con un asistente paso a paso (respuesta,
+  compás, tempo, tolerancia, duración del patrón y dificultad) con el mismo
+  estilo y transiciones que la práctica libre. El metrónomo se programa con Web Audio API (un compás de
   clic de entrada y después el pulso del patrón, con acentos al inicio del
   compás y en el segundo grupo del 6/8) y la medición usa `performance.now()`
   frente al reloj de audio. En modo táctil se toca una zona grande (o la barra

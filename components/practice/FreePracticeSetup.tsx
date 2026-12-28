@@ -1,15 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useSolFa } from "@/components/providers/SolFaProvider";
 import { VexFlowDiagram } from "@/components/music/VexFlowDiagram";
-import { Button, buttonClassName } from "@/components/ui/Button";
-import {
-  ArrowLeftIcon,
-  ArrowRightIcon,
-  InfoIcon,
-  PlayIcon,
-} from "@/components/ui/Icons";
+import { buttonClassName } from "@/components/ui/Button";
+import { InfoIcon } from "@/components/ui/Icons";
 import { CLEFS } from "@/lib/music/clefs";
 import { spanishNoteName } from "@/lib/music/pitch";
 import { getPitchAtPosition } from "@/lib/music/staff";
@@ -27,6 +22,10 @@ import { RangePicker } from "./RangePicker";
 import { AnswerMethodIllustration } from "./SetupIllustrations";
 import { SetupOptionCard } from "./SetupOptionCard";
 import { SetupSummaryList, type SetupSummaryRow } from "./SetupSummaryList";
+import {
+  SetupWizard,
+  type SetupWizardDirection,
+} from "./SetupWizard";
 
 interface FreePracticeSetupProps {
   onStart: () => void;
@@ -40,8 +39,6 @@ type StepId =
   | "accidentals"
   | "difficulty"
   | "summary";
-
-type StepDirection = "forward" | "back";
 
 const ALL_STEPS: readonly StepId[] = [
   "clef",
@@ -162,10 +159,8 @@ export function FreePracticeSetup({ onStart }: FreePracticeSetupProps) {
 function FreePracticeWizard({ onStart }: FreePracticeSetupProps) {
   const { state, setLastClef, setFreeSettings } = useSolFa();
   const [stepId, setStepId] = useState<StepId>("clef");
-  const [direction, setDirection] = useState<StepDirection>("forward");
-  const cardRef = useRef<HTMLElement>(null);
-  const headingRef = useRef<HTMLHeadingElement>(null);
-  const previousStepRef = useRef<StepId>("clef");
+  const [direction, setDirection] =
+    useState<SetupWizardDirection>("forward");
 
   const clef = state.preferences.lastClef;
   const settings = state.preferences.freePractice;
@@ -180,28 +175,12 @@ function FreePracticeWizard({ onStart }: FreePracticeSetupProps) {
   const currentIndex = visibleSteps.indexOf(currentStep);
   const isFirst = currentIndex === 0;
   const isSummary = currentStep === "summary";
-  const progressPercent =
-    ((currentIndex + 1) / visibleSteps.length) * 100;
   const copy = getStepCopy(currentStep);
   const instrumentInfo =
     INSTRUMENT_OPTIONS.find(
       (option) => option.value === settings.instrument,
     ) ?? INSTRUMENT_OPTIONS[0];
   const suggestion = getInstrumentSuggestion(settings.instrument, clef);
-
-  useEffect(() => {
-    if (previousStepRef.current === currentStep) return;
-    previousStepRef.current = currentStep;
-
-    headingRef.current?.focus({ preventScroll: true });
-    const reduceMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    cardRef.current?.scrollIntoView({
-      behavior: reduceMotion ? "auto" : "smooth",
-      block: "start",
-    });
-  }, [currentStep]);
 
   const updateSettings = (partial: Partial<FreePracticeSettings>) => {
     setFreeSettings({ ...settings, ...partial });
@@ -562,89 +541,23 @@ function FreePracticeWizard({ onStart }: FreePracticeSetupProps) {
   };
 
   return (
-    <section
-      ref={cardRef}
-      aria-label="Configuración de práctica libre"
-      className="card scroll-mt-24 overflow-hidden"
+    <SetupWizard
+      ariaLabel="Configuración de práctica libre"
+      stepId={currentStep}
+      stepIndex={currentIndex}
+      stepCount={visibleSteps.length}
+      stepName={STEP_LABELS[currentStep]}
+      direction={direction}
+      title={copy.title}
+      description={copy.description}
+      isFirst={isFirst}
+      isSummary={isSummary}
+      onBack={goBack}
+      onNext={goNext}
+      onStart={onStart}
+      startLabel="Empezar a practicar"
     >
-      <header className="border-b border-line bg-bg/20 px-5 pb-4 pt-5 sm:px-8 sm:pb-5 sm:pt-6">
-        <div className="flex items-center justify-between gap-4">
-          <p className="eyebrow">Configuración de la sesión</p>
-          <span className="shrink-0 rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold text-muted">
-            Paso {currentIndex + 1} de {visibleSteps.length}
-          </span>
-        </div>
-        <div
-          className="mt-3 h-2 overflow-hidden rounded-full bg-surface-2"
-          role="progressbar"
-          aria-label="Progreso de la configuración"
-          aria-valuemin={1}
-          aria-valuemax={visibleSteps.length}
-          aria-valuenow={currentIndex + 1}
-          aria-valuetext={`Paso ${currentIndex + 1} de ${visibleSteps.length}: ${STEP_LABELS[currentStep]}`}
-        >
-          <div
-            className="h-full rounded-full bg-accent-solid transition-[width] duration-300 ease-out"
-            style={{ width: `${progressPercent}%` }}
-          />
-        </div>
-      </header>
-
-      <div className="min-h-[22rem] px-5 py-6 sm:min-h-[25rem] sm:px-8 sm:py-8">
-        <div
-          key={currentStep}
-          className={
-            direction === "forward"
-              ? "animate-wizard-forward"
-              : "animate-wizard-back"
-          }
-        >
-          <h2
-            ref={headingRef}
-            tabIndex={-1}
-            className="font-display text-2xl font-semibold leading-tight tracking-[-0.02em] text-ink outline-none sm:text-3xl"
-          >
-            {copy.title}
-          </h2>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
-            {copy.description}
-          </p>
-          <div className="mt-6">{renderStep()}</div>
-        </div>
-      </div>
-
-      <footer className="flex flex-col gap-3 border-t border-line bg-bg/35 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-        <Button
-          variant="secondary"
-          size="lg"
-          onClick={goBack}
-          disabled={isFirst}
-          className="w-full sm:w-auto sm:shrink-0 sm:px-5"
-        >
-          <ArrowLeftIcon className="h-4 w-4" />
-          Atrás
-        </Button>
-
-        {isSummary ? (
-          <Button
-            size="lg"
-            onClick={onStart}
-            className="w-full sm:w-auto sm:min-w-[240px]"
-          >
-            <PlayIcon className="h-4 w-4" />
-            Empezar a practicar
-          </Button>
-        ) : (
-          <Button
-            size="lg"
-            onClick={goNext}
-            className="w-full sm:w-auto sm:min-w-[170px]"
-          >
-            Siguiente
-            <ArrowRightIcon className="h-4 w-4" />
-          </Button>
-        )}
-      </footer>
-    </section>
+      {renderStep()}
+    </SetupWizard>
   );
 }
