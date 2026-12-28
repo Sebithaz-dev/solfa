@@ -133,9 +133,10 @@ export default function AboutPage() {
             Do a Si acepta enarmónicos como Fa♯ y Sol♭.
           </Principle>
           <Principle title="Audio local y sin conexión">
-            El entrenamiento auditivo sintetiza cada nota con Web Audio API en
-            tu navegador. No descarga archivos de sonido ni depende de servicios
-            externos, así que puedes practicar el oído incluso sin conexión.
+            El entrenamiento auditivo y los breves avisos de acierto o error
+            sintetizan cada sonido con Web Audio API en tu navegador. No
+            descarga archivos de sonido ni depende de servicios externos, así
+            que puedes practicar incluso sin conexión.
           </Principle>
           <Principle title="Funciona sin conexión">
             SolFa es una aplicación web instalable. Tras la primera visita,
@@ -208,7 +209,7 @@ export default function AboutPage() {
               "Ocho niveles de diez preguntas con aprobación en ocho aciertos.",
               "Repaso adaptativo que prioriza las notas y posiciones falladas.",
               "Entrenamiento auditivo: reconocer notas e intervalos con audio sintetizado en el navegador.",
-              "Corrección inmediata con explicación de cada posición o intervalo.",
+              "Corrección inmediata con explicación de cada posición o intervalo y un breve aviso sonoro.",
               "Aplicación instalable y utilizable sin conexión tras la primera carga.",
               "Tema claro, oscuro o según el sistema, y diseño adaptable a móvil.",
               "Datos guardados solo en el navegador y opción de reiniciar progreso.",

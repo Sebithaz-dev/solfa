@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { EditorialHero } from "@/components/layout/EditorialHero";
 import { useSolFa } from "@/components/providers/SolFaProvider";
 import { HeadphonesIcon } from "@/components/ui/Icons";
 import { stopAudio, unlockAudio } from "@/lib/audio/synth";
@@ -47,17 +48,20 @@ export function EarTrainingExperience() {
     const earStats = hydrated ? state.earStats : null;
     return (
       <>
-        <header className="max-w-2xl">
-          <p className="eyebrow">Entrenamiento auditivo</p>
-          <h1 className="mt-2 font-display text-4xl font-semibold leading-[1.05] tracking-[-0.03em] text-ink sm:text-5xl">
-            Entrena tu oído, un sonido cada vez
-          </h1>
-          <p className="mt-4 text-base leading-relaxed text-muted sm:text-lg">
-            Escucha con calma, elige la respuesta y comprueba al instante. Sin
-            pentagrama: aquí manda el oído.
-          </p>
+        <EditorialHero
+          eyebrow="Entrenamiento auditivo"
+          title={
+            <>
+              Entrena tu oído,{" "}
+              <span className="text-accent-strong">un sonido cada vez.</span>
+            </>
+          }
+          description="Escucha con calma, elige la respuesta y comprueba al instante. Sin pentagrama: aquí manda el oído."
+          backHref="/"
+          backLabel="Volver a inicio"
+        >
           {earStats && earStats.totalAnswered > 0 && (
-            <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-line bg-surface/70 px-3.5 py-1.5 text-xs font-medium text-muted sm:text-sm">
+            <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/70 px-3.5 py-1.5 text-xs font-medium text-muted sm:text-sm">
               <HeadphonesIcon className="h-4 w-4 text-accent-strong" />
               Tu historial de oído: {earStats.totalAnswered} ejercicios ·{" "}
               {formatAccuracy(
@@ -67,9 +71,9 @@ export function EarTrainingExperience() {
               de acierto
             </p>
           )}
-        </header>
+        </EditorialHero>
 
-        <div className="mt-8">
+        <div className="mx-auto max-w-5xl px-5 pb-16 sm:px-8 sm:pb-20">
           <EarSetup onStart={handleStart} />
         </div>
       </>
@@ -77,14 +81,16 @@ export function EarTrainingExperience() {
   }
 
   return (
-    <EarRunner
-      key={active.id}
-      settings={active.settings}
-      onExit={handleExit}
-      onRepeat={handleRepeat}
-      onAnswer={(correct, stats) =>
-        recordEarAnswer(correct, stats.streak)
-      }
-    />
+    <div className="mx-auto max-w-5xl px-5 py-10 sm:px-8 sm:py-14">
+      <EarRunner
+        key={active.id}
+        settings={active.settings}
+        onExit={handleExit}
+        onRepeat={handleRepeat}
+        onAnswer={(correct, stats) =>
+          recordEarAnswer(correct, stats.streak)
+        }
+      />
+    </div>
   );
 }

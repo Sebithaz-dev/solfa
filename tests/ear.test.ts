@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createSeededRng } from "@/lib/exercises/rng";
 import {
+  buildFeedbackTones,
   buildIntervalTones,
   buildNoteTones,
   midiToFrequency,
@@ -676,6 +677,22 @@ describe("audio local del entrenamiento auditivo", () => {
     expect(interval[1].midi).toBe(67);
     expect(interval[1].start).toBeGreaterThan(
       interval[0].start + interval[0].duration,
+    );
+  });
+
+  it("genera cues muy breves y distintos para acierto y error", () => {
+    const correct = buildFeedbackTones(true);
+    const incorrect = buildFeedbackTones(false);
+    expect(correct).toHaveLength(2);
+    expect(incorrect).toHaveLength(2);
+    for (const tone of [...correct, ...incorrect]) {
+      expect(tone.duration).toBeGreaterThan(0);
+      expect(tone.start + tone.duration).toBeLessThanOrEqual(0.2);
+    }
+    expect(correct[1].midi).toBeGreaterThan(correct[0].midi);
+    expect(incorrect[1].midi).toBeLessThan(incorrect[0].midi);
+    expect(correct.map((tone) => tone.midi)).not.toEqual(
+      incorrect.map((tone) => tone.midi),
     );
   });
 

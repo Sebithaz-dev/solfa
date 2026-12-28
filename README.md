@@ -7,8 +7,9 @@ oído entrenado.
 
 No requiere registro, no tiene anuncios y no envía datos a ningún servidor:
 tus preferencias, tu progreso y tus estadísticas se guardan únicamente en el
-navegador de tu dispositivo. El audio del entrenamiento auditivo se sintetiza
-en el propio navegador, sin descargar archivos externos.
+navegador de tu dispositivo. El audio del entrenamiento auditivo y los avisos
+breves de acierto o error se sintetizan en el propio navegador, sin descargar
+archivos externos.
 
 ## Características del MVP
 
@@ -54,7 +55,8 @@ en el propio navegador, sin descargar archivos externos.
   conexión y sin archivos de audio externos.
 - **Corrección educativa inmediata**: tras cada respuesta se indica si es
   correcta, cuál era la nota y qué posición ocupa en el pentagrama o qué
-  intervalo sonaba.
+  intervalo sonaba. Un aviso sonoro muy breve de acierto o error, generado con
+  Web Audio API, refuerza el resultado sin interrumpir la práctica.
 - **Estadísticas de sesión y globales**: ejercicios hechos, aciertos, errores,
   porcentaje de acierto, racha actual y mejor racha.
 - **Instalable y utilizable sin conexión**: incluye manifiesto web, iconos y un

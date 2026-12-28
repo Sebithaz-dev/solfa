@@ -39,6 +39,79 @@ export function midiToFrequency(midi: number): number {
   return 440 * 2 ** ((midi - 69) / 12);
 }
 
+const FEEDBACK_CORRECT_TONES: readonly ToneSpec[] = [
+  { midi: 84, start: 0, duration: 0.075 },
+  { midi: 88, start: 0.06, duration: 0.1 },
+];
+
+const FEEDBACK_INCORRECT_TONES: readonly ToneSpec[] = [
+  { midi: 55, start: 0, duration: 0.075 },
+  { midi: 51, start: 0.06, duration: 0.1 },
+];
+
+/** Cue sonoro muy breve para respuestas correctas o incorrectas. */
+export function buildFeedbackTones(correct: boolean): readonly ToneSpec[] {
+  return correct ? FEEDBACK_CORRECT_TONES : FEEDBACK_INCORRECT_TONES;
+}
+
+/**
+ * Reproduce un cue de acierto o error de menos de 200 ms con un volumen bajo.
+ * Usa nodos propios para no interrumpir otras notas que estén sonando.
+ */
+export function playFeedbackCue(correct: boolean): boolean {
+  const ctx = getAudioContext();
+  if (!ctx) return false;
+  if (ctx.state === "suspended") {
+    void ctx.resume().catch(() => {});
+  }
+
+  try {
+    const baseTime = ctx.currentTime + 0.015;
+    const tones = buildFeedbackTones(correct);
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(correct ? 0.42 : 0.34, baseTime);
+    master.connect(ctx.destination);
+
+    let remaining = tones.length;
+    for (const tone of tones) {
+      const startTime = baseTime + tone.start;
+      const endTime = startTime + tone.duration;
+      const oscillator = ctx.createOscillator();
+      oscillator.type = correct ? "sine" : "triangle";
+      oscillator.frequency.setValueAtTime(midiToFrequency(tone.midi), startTime);
+
+      const envelope = ctx.createGain();
+      envelope.gain.setValueAtTime(0.0001, startTime);
+      envelope.gain.exponentialRampToValueAtTime(0.22, startTime + 0.008);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, endTime);
+
+      oscillator.connect(envelope);
+      envelope.connect(master);
+      oscillator.start(startTime);
+      oscillator.stop(endTime + 0.015);
+      oscillator.onended = () => {
+        try {
+          oscillator.disconnect();
+          envelope.disconnect();
+        } catch {
+          // Los nodos ya estaban desconectados.
+        }
+        remaining -= 1;
+        if (remaining === 0) {
+          try {
+            master.disconnect();
+          } catch {
+            // El nodo master ya estaba desconectado.
+          }
+        }
+      };
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 type AudioContextWindow = Window & {
   webkitAudioContext?: typeof AudioContext;
 };

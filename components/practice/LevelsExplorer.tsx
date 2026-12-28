@@ -32,9 +32,13 @@ function LevelsSkeleton() {
   return (
     <div role="status" aria-label="Cargando niveles" className="animate-pulse">
       <div className="h-44 rounded-3xl bg-surface-2/80" />
-      <div className="mt-5 space-y-3">
+      <div className="mt-6 h-7 w-48 rounded-lg bg-surface-2/80" />
+      <div className="mt-4 overflow-hidden rounded-[1.6rem] border border-line/60">
         {Array.from({ length: 8 }, (_, index) => (
-          <div key={index} className="h-28 rounded-2xl bg-surface-2/80" />
+          <div
+            key={index}
+            className="h-28 border-b border-line/60 bg-surface-2/60 last:border-b-0"
+          />
         ))}
       </div>
     </div>
@@ -57,21 +61,25 @@ export function LevelsExplorer() {
 
   return (
     <div>
-      <div className="card p-5 sm:p-6">
+      <section
+        className="card relative overflow-hidden p-5 sm:p-7"
+        aria-label="Progreso de los niveles"
+      >
         <div className="grid gap-6 md:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] md:items-end">
           <ClefPicker value={clef} onChange={setLastClef} />
 
           <div>
             <div className="flex items-center justify-between gap-3">
-              <p className="text-sm font-semibold text-ink">
-                Tu avance en {CLEFS[clef].displayName}
-              </p>
-              <span className="text-sm font-semibold text-ink">
+              <p className="eyebrow">Tu avance</p>
+              <span className="font-display text-lg font-semibold tabular-nums text-ink">
                 {passedCount}/{TOTAL_LEVELS}
               </span>
             </div>
+            <p className="mt-1.5 text-sm font-semibold text-ink">
+              {CLEFS[clef].displayName}
+            </p>
             <div
-              className="mt-2.5 h-2 overflow-hidden rounded-full bg-surface-2"
+              className="mt-3 h-2 overflow-hidden rounded-full bg-surface-2"
               role="progressbar"
               aria-label="Niveles aprobados en la clave seleccionada"
               aria-valuemin={0}
@@ -96,26 +104,38 @@ export function LevelsExplorer() {
             </p>
           </div>
         </div>
+      </section>
+
+      <div className="mt-7 flex items-end justify-between gap-4 border-b border-line/70 pb-3">
+        <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-ink">
+          Los ocho niveles
+        </h2>
+        <span className="hidden text-sm text-muted sm:inline">
+          Entra en el que quieras
+        </span>
       </div>
 
-      <ol className="mt-5 space-y-3">
-        {LEVELS.map((level) => {
+      <ol className="mt-4 overflow-hidden rounded-[1.75rem] border border-line/75 bg-surface/80 shadow-card">
+        {LEVELS.map((level, index) => {
           const progress = progressForClef[level.id];
           const passed = Boolean(progress?.passed);
           const isRecommended = recommendedLevel?.id === level.id;
 
           return (
-            <li key={level.id}>
+            <li
+              key={level.id}
+              className={index > 0 ? "border-t border-line/70" : undefined}
+            >
               <Link
                 href={`/lectura/niveles/${level.id}`}
-                className={`group flex items-center gap-3 rounded-2xl border p-4 transition-all sm:gap-4 sm:p-5 ${
+                className={`group flex items-start gap-3 p-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent sm:gap-4 sm:p-5 ${
                   isRecommended
-                    ? "border-accent bg-surface shadow-card"
-                    : "border-line bg-surface/85 hover:border-accent/60 hover:bg-surface"
+                    ? "bg-accent-soft/30 hover:bg-accent-soft/45"
+                    : "hover:bg-accent-soft/20"
                 }`}
               >
                 <span
-                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl font-display text-lg font-semibold ${
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl font-display text-base font-semibold sm:h-11 sm:w-11 sm:text-lg ${
                     passed
                       ? "bg-success-soft text-success-strong"
                       : isRecommended
@@ -129,7 +149,7 @@ export function LevelsExplorer() {
 
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className="font-display text-xl font-semibold leading-tight tracking-[-0.015em] text-ink">
+                    <span className="font-display text-xl font-semibold leading-tight tracking-[-0.015em] text-ink transition-colors group-hover:text-accent-strong sm:text-[1.35rem]">
                       <span className="sr-only">Nivel {level.number}: </span>
                       {level.title}
                     </span>
@@ -157,10 +177,10 @@ export function LevelsExplorer() {
                 </span>
 
                 <span
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line text-muted transition-colors group-hover:border-accent group-hover:bg-accent-soft group-hover:text-accent-strong"
+                  className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line text-muted transition-colors group-hover:border-accent group-hover:bg-surface group-hover:text-accent-strong sm:h-9 sm:w-9"
                   aria-hidden="true"
                 >
-                  <ArrowRightIcon className="h-4 w-4" />
+                  <ArrowRightIcon className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
                 </span>
               </Link>
             </li>

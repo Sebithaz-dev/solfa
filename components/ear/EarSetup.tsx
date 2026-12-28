@@ -32,6 +32,10 @@ import {
   type Difficulty,
 } from "@/lib/practice/settings";
 import { SetupOptionCard } from "@/components/practice/SetupOptionCard";
+import {
+  SetupSummaryList,
+  type SetupSummaryRow,
+} from "@/components/practice/SetupSummaryList";
 import { EarModeIllustration } from "./EarIllustrations";
 
 interface EarSetupProps {
@@ -428,11 +432,7 @@ function EarSetupWizard({ onStart }: EarSetupProps) {
                 .join(", ")}) y elegirás su nombre entre ${optionCount} opciones. Referencia: ${summaryTonality.tonicLabel}.`
             : `Escucharás dos notas seguidas y elegirás qué intervalo forman entre ${optionCount} opciones.`;
 
-        const rows: {
-          readonly step: EarStepId;
-          readonly label: string;
-          readonly value: string;
-        }[] = [
+        const rows: readonly SetupSummaryRow<EarStepId>[] = [
           {
             step: "mode",
             label: "Modo",
@@ -487,33 +487,9 @@ function EarSetupWizard({ onStart }: EarSetupProps) {
               </div>
             </div>
 
-            <ul className="mt-4 divide-y divide-line overflow-hidden rounded-3xl border border-line bg-bg/25">
-              {rows.map((row) => (
-                <li
-                  key={row.step}
-                  className="flex items-center justify-between gap-4 px-4 py-3 sm:px-5"
-                >
-                  <div className="min-w-0">
-                    <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-muted">
-                      {row.label}
-                    </p>
-                    <p className="mt-0.5 text-sm font-semibold leading-snug text-ink sm:text-[0.95rem]">
-                      {row.value}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => goToStep(row.step)}
-                    aria-label={`Cambiar ${row.label.toLowerCase()}`}
-                    className="shrink-0 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-accent-strong transition-colors hover:border-accent hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
-                  >
-                    Cambiar
-                  </button>
-                </li>
-              ))}
-            </ul>
+            <SetupSummaryList rows={rows} onEdit={goToStep} />
 
-            <p className="mt-3 flex items-start gap-2 text-xs leading-relaxed text-muted">
+            <p className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-muted">
               <InfoIcon className="mt-0.5 h-4 w-4 shrink-0" />
               Tu progreso de oído se guarda por separado en este dispositivo.
             </p>
@@ -575,13 +551,13 @@ function EarSetupWizard({ onStart }: EarSetupProps) {
         </div>
       </div>
 
-      <footer className="flex items-center justify-between gap-3 border-t border-line bg-bg/35 px-5 py-4 sm:px-8">
+      <footer className="flex flex-col gap-3 border-t border-line bg-bg/35 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <Button
           variant="secondary"
           size="lg"
           onClick={goBack}
           disabled={isFirst}
-          className="shrink-0 px-4 sm:px-5"
+          className="w-full sm:w-auto sm:shrink-0 sm:px-5"
         >
           <ArrowLeftIcon className="h-4 w-4" />
           Atrás
@@ -591,7 +567,7 @@ function EarSetupWizard({ onStart }: EarSetupProps) {
           <Button
             size="lg"
             onClick={onStart}
-            className="min-w-0 flex-1 sm:flex-none sm:min-w-[240px]"
+            className="w-full sm:w-auto sm:min-w-[240px]"
           >
             <PlayIcon className="h-4 w-4" />
             Empezar a entrenar
@@ -600,7 +576,7 @@ function EarSetupWizard({ onStart }: EarSetupProps) {
           <Button
             size="lg"
             onClick={goNext}
-            className="min-w-0 flex-1 sm:flex-none sm:min-w-[170px]"
+            className="w-full sm:w-auto sm:min-w-[170px]"
           >
             Siguiente
             <ArrowRightIcon className="h-4 w-4" />

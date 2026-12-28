@@ -11,6 +11,7 @@ import {
   TargetIcon,
   TrophyIcon,
 } from "@/components/ui/Icons";
+import { playFeedbackCue } from "@/lib/audio/synth";
 import { getFeedback } from "@/lib/exercises/feedback";
 import {
   advanceSession,
@@ -28,6 +29,7 @@ import { AnswerOptions } from "./AnswerOptions";
 import { FeedbackBanner } from "./FeedbackBanner";
 import { PianoKeyboard } from "./PianoKeyboard";
 import { SessionStatsGrid } from "./SessionStatsGrid";
+import { SessionSummary } from "./SessionSummary";
 
 export interface PracticeRunnerProps {
   config: SessionConfig;
@@ -125,6 +127,7 @@ export function PracticeRunner({
     if (next === session || next.wasCorrect === null) return;
     setSession(next);
     onAnswer(next.wasCorrect, next.stats, next.exercise);
+    playFeedbackCue(next.wasCorrect);
   };
 
   const handleAdvance = () => {
@@ -159,65 +162,48 @@ export function PracticeRunner({
           : "Volver a los niveles";
 
     return (
-      <section className="card animate-fade-up overflow-hidden">
-        <div className="flex flex-col items-center px-5 py-8 text-center sm:px-8 sm:py-10">
-          <span
-            className={`inline-flex h-14 w-14 items-center justify-center rounded-2xl ${
-              summary.positive
-                ? "bg-accent-soft text-accent-strong"
-                : "bg-surface-2 text-ink"
-            }`}
-          >
-            {summaryMode === "free" ? (
-              <SparklesIcon className="h-7 w-7" />
-            ) : summary.positive ? (
-              <TrophyIcon className="h-7 w-7" />
-            ) : (
-              <TargetIcon className="h-7 w-7" />
-            )}
-          </span>
-          <p className="eyebrow mt-5">{eyebrow}</p>
-          <h1 className="mt-2 font-display text-3xl font-semibold tracking-[-0.02em] text-ink sm:text-4xl">
-            {summary.title}
-          </h1>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted sm:text-base">
-            {summary.description}
-          </p>
-        </div>
-
-        <div className="border-t border-line bg-bg/35 px-5 py-5 sm:px-8">
-          <SessionStatsGrid stats={session.stats} />
-        </div>
-
-        <div className="flex flex-col gap-3 border-t border-line px-5 py-5 sm:flex-row sm:flex-wrap sm:justify-center sm:px-8">
-          {canGoNext && nextHref ? (
-            <Link href={nextHref} className={buttonClassName({ size: "lg" })}>
-              {nextLabel ?? "Siguiente nivel"}
-              <ArrowRightIcon className="h-4 w-4" />
-            </Link>
+      <SessionSummary
+        eyebrow={eyebrow}
+        title={summary.title}
+        description={summary.description}
+        stats={session.stats}
+        icon={
+          summaryMode === "free" ? (
+            <SparklesIcon className="h-8 w-8" />
+          ) : summary.positive ? (
+            <TrophyIcon className="h-8 w-8" />
           ) : (
-            <Button size="lg" onClick={onRepeat}>
-              <RotateIcon className="h-4 w-4" />
-              {repeatLabel}
-            </Button>
-          )}
-
-          {canGoNext && (
-            <Button variant="secondary" size="lg" onClick={onRepeat}>
-              <RotateIcon className="h-4 w-4" />
-              {repeatLabel}
-            </Button>
-          )}
-
-          <Button
-            variant={canGoNext ? "ghost" : "secondary"}
-            size="lg"
-            onClick={onExit}
-          >
-            {exitSummaryLabel}
+            <TargetIcon className="h-8 w-8" />
+          )
+        }
+      >
+        {canGoNext && nextHref ? (
+          <Link href={nextHref} className={buttonClassName({ size: "lg" })}>
+            {nextLabel ?? "Siguiente nivel"}
+            <ArrowRightIcon className="h-4 w-4" />
+          </Link>
+        ) : (
+          <Button size="lg" onClick={onRepeat}>
+            <RotateIcon className="h-4 w-4" />
+            {repeatLabel}
           </Button>
-        </div>
-      </section>
+        )}
+
+        {canGoNext && (
+          <Button variant="secondary" size="lg" onClick={onRepeat}>
+            <RotateIcon className="h-4 w-4" />
+            {repeatLabel}
+          </Button>
+        )}
+
+        <Button
+          variant={canGoNext ? "ghost" : "secondary"}
+          size="lg"
+          onClick={onExit}
+        >
+          {exitSummaryLabel}
+        </Button>
+      </SessionSummary>
     );
   }
 
@@ -239,11 +225,11 @@ export function PracticeRunner({
 
   return (
     <div>
-      <header className="mb-5 sm:mb-7">
+      <header className="mb-6 sm:mb-8">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <p className="eyebrow">{eyebrow}</p>
-            <h1 className="mt-1.5 font-display text-3xl font-semibold leading-tight tracking-[-0.025em] text-ink sm:text-4xl">
+            <h1 className="mt-2 font-display text-[2rem] font-semibold leading-[1.05] tracking-[-0.03em] text-ink sm:text-4xl">
               {title}
             </h1>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
@@ -254,7 +240,7 @@ export function PracticeRunner({
             variant="ghost"
             size="sm"
             onClick={showFinishEarly ? handleFinishEarly : onExit}
-            className="shrink-0 border border-line bg-surface/70"
+            className="shrink-0 border border-line bg-surface/75"
           >
             {showFinishEarly ? (
               <>
@@ -293,29 +279,33 @@ export function PracticeRunner({
         )}
       </header>
 
-      <div className="mb-4">
+      <div className="mb-5">
         <SessionStatsGrid stats={session.stats} />
       </div>
 
       <section
         key={session.exercise.id}
-        className="card animate-question overflow-hidden"
+        className="card animate-question relative overflow-hidden"
         aria-label="Ejercicio de lectura musical"
       >
-        <div className="px-5 pt-5 sm:px-8 sm:pt-7">
+        <div
+          className="hero-glow pointer-events-none absolute inset-x-0 top-0 h-56 opacity-80"
+          aria-hidden="true"
+        />
+        <div className="relative px-5 pb-2 pt-6 sm:px-8 sm:pt-8">
           <div className="flex items-start justify-between gap-3">
             <h2
               id="exercise-prompt"
-              className="text-base font-semibold text-ink sm:text-lg"
+              className="font-display text-2xl font-semibold leading-tight tracking-[-0.02em] text-ink sm:text-3xl"
             >
               {session.exercise.prompt}
             </h2>
-            <span className="shrink-0 whitespace-nowrap rounded-full border border-line bg-bg/60 px-2.5 py-1 text-[11px] font-medium text-muted sm:text-xs">
+            <span className="shrink-0 whitespace-nowrap rounded-full border border-line bg-surface/75 px-3 py-1 text-[11px] font-semibold text-muted sm:text-xs">
               {clef.displayName}
             </span>
           </div>
 
-          <div className="mt-0.5 sm:mt-1">
+          <div className="mt-1 sm:mt-2">
             <StaffNote
               clef={session.exercise.clef}
               position={session.exercise.position}
@@ -329,7 +319,7 @@ export function PracticeRunner({
           </div>
         </div>
 
-        <div className="px-5 pb-5 sm:px-8 sm:pb-7">
+        <div className="relative border-t border-line/65 bg-bg/25 px-5 pb-6 pt-5 sm:px-8 sm:pb-8 sm:pt-6">
           {answerMethod === "keyboard" &&
           session.exercise.kind === "note-name" ? (
             <PianoKeyboard
@@ -356,11 +346,11 @@ export function PracticeRunner({
           )}
 
           {session.selectedAnswerId !== null && (
-            <div className="mt-4 flex justify-end">
+            <div className="mt-5 flex justify-end">
               <Button
                 size="lg"
                 onClick={handleAdvance}
-                className="w-full sm:w-auto sm:min-w-[180px]"
+                className="w-full sm:w-auto sm:min-w-[190px]"
               >
                 {isLastQuestion ? "Ver resultados" : "Siguiente"}
                 <ArrowRightIcon className="h-4 w-4" />
